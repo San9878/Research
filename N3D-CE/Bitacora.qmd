@@ -36,7 +36,12 @@ execute:
 <ul><li><strong>VGG-T³:</strong> V9 es la referencia C3VD; VN19-A/B permiten estudiar el muestreo. En SCARED se documentan VN18 y V9 adaptados.</li><li><strong>VGGT:</strong> R1 es la réplica controlada C3VD; depth-v2 es la adaptación SCARED de profundidad.</li><li><strong>Hallazgo compartido:</strong> mejorar profundidad, puntos o cámara por separado no garantiza una reconstrucción conjunta mejor. El contexto y la ruta geométrica también influyen.</li></ul>
 <p>En cada modelo encontrarás datos y splits, métricas frente a su zero-shot y vistas de las reconstrucciones. Las transferencias y comparaciones se reúnen en sus propios desplegables. En SCARED, el GT mide anclas; las trayectorias temporales se muestran como predicciones.</p>
 <p class="gt-scope-note" id="alcance-vistas-gt"><strong>Vistas de entrada y soporte GT.</strong> N indica imágenes de entrada, no imágenes con GT. En SCARED, 50 vistas aportan contexto, pero las métricas frente a GT se calculan solo sobre los píxeles válidos del ancla medida; no evalúan las 50 vistas ni certifican la trayectoria completa. En C3VD, el soporte depende del protocolo: 50 referencias o 16 objetivos seleccionados, siempre con sus máscaras válidas.</p>
-<nav class="summary-links"><a href="#vgg-t3">VGG-T³</a><a href="#vggt">VGGT</a><a href="#vggt-vs-vgg-t3">Comparar modelos</a><a href="#experimentos">Experimentos realizados</a></nav></section>
+<nav class="summary-links"><a href="#vgg-t3">VGG-T³</a><a href="#vggt">VGGT</a><a href="#vggt-vs-vgg-t3">Comparar modelos</a><a href="#experimentos">Experimentos realizados</a></nav><!-- ENDONERF-V1:SUMMARY:BEGIN -->
+<p>EndoNeRF amplía la comparación a tejido quirúrgico deformable e instrumentos, con profundidad estéreo estimada y un protocolo propio dentro de cada modelo.</p>
+
+<!-- ENDONERF-V1:SUMMARY:END -->
+
+</section>
 ```
 
 ## VGG-T³ {#vgg-t3 .model-workspace}
@@ -460,6 +465,141 @@ Mismas 50 RGB a 336×266; GT medido en el ancla; escala positiva de profundidad,
 
 </details>
 
+<!-- ENDONERF-V1:TTT:BEGIN -->
+<details class="dataset-fold" id="ttt-endonerf"><summary>EndoNeRF</summary>
+
+<p>EndoNeRF aporta dos clips quirúrgicos reales con tejido deformable e instrumentos. La comparación base es zero-shot frente al fine-tuning del mismo modelo, sobre el mismo clip reservado.</p>
+
+<details class="reading-fold" id="ttt-endonerf-split"><summary>1 · Datos, splitting y entrenamiento</summary>
+
+| Secuencia | Frames por cámara | RGB original | Referencia de profundidad |
+| --- | --- | --- | --- |
+| cutting_tissues_twice | 156 | 640 × 512 | 146 PNG uint8 + 10 uint16 |
+| pulling_soft_tissues | 63 | 640 × 512 | 39 PNG uint8 + 24 uint16 |
+
+<p>Entrada: RGB izquierdo completo. Las máscaras blancas marcan instrumentos; solo delimitan la supervisión y la evaluación. La profundidad procede de STTR-Light, sin conversión física verificada. Las poses identidad publicadas no se usan como trayectoria GT.</p>
+
+<details class="reading-fold"><summary>Splitting compartido · dos rondas independientes</summary>
+
+| Ronda | Entrenamiento | Separación | Validación | Evaluación reservada |
+| --- | --- | --- | --- | --- |
+| Cutting → Pulling | Cutting 0–95 (96) | Cutting 96–111 (16) | Cutting 112–155 (44) | Pulling 0–62 (63) |
+| Pulling → Cutting | Pulling 0–31 (32) | Pulling 32–47 (16) | Pulling 48–62 (15) | Cutting 0–155 (156) |
+
+<p>Índices desde 0, extremos incluidos. Ninguna ventana cruza las particiones. Cada ronda reinicia pesos oficiales; la validación temporal sigue correlacionada con su clip de entrenamiento.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>EN_VN18 · receta adaptada</summary>
+
+<p>Regresión y confianza nativas; normalización por contexto; clipping por cabeza.</p>
+
+| Elemento | Configuración |
+| --- | --- |
+| Inicialización | Pesos oficiales independientes |
+| Módulos entrenables | Cabezas de profundidad y puntos |
+| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
+| Contextos de entrenamiento | 4/8/16 |
+| Vistas supervisadas por actualización | 2 |
+| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+
+
+</details>
+
+<details class="reading-fold"><summary>EN_V9 · receta adaptada</summary>
+
+<p>Objetivo local inspirado en V9; selección aleatoria.</p>
+
+| Elemento | Configuración |
+| --- | --- |
+| Inicialización | Pesos oficiales independientes |
+| Módulos entrenables | Cabezas de profundidad y puntos |
+| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
+| Contextos de entrenamiento | 16 |
+| Vistas supervisadas por actualización | 2 |
+| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+
+
+</details>
+
+<details class="reading-fold"><summary>EN_VN19A · receta adaptada</summary>
+
+<p>Mismo objetivo fijo de EN_V9; selección aleatoria.</p>
+
+| Elemento | Configuración |
+| --- | --- |
+| Inicialización | Pesos oficiales independientes |
+| Módulos entrenables | Cabezas de profundidad y puntos |
+| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
+| Contextos de entrenamiento | 4/8/16 |
+| Vistas supervisadas por actualización | 2 |
+| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+
+
+</details>
+
+<details class="reading-fold"><summary>EN_VN19B · receta adaptada</summary>
+
+<p>Mismas ventanas que A; cobertura y posterior prioridad por profundidad.</p>
+
+| Elemento | Configuración |
+| --- | --- |
+| Inicialización | Pesos oficiales independientes |
+| Módulos entrenables | Cabezas de profundidad y puntos |
+| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
+| Contextos de entrenamiento | 4/8/16 |
+| Vistas supervisadas por actualización | 2 |
+| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+
+
+</details>
+
+<details class="reading-fold"><summary>Comparación de splits y recetas</summary>
+
+<p>Los splits y el presupuesto por ronda son comunes. Las recetas difieren en contexto, pérdidas, normalización o muestreo. Son adaptaciones a EndoNeRF, con cámara congelada y puntos locales condicionados a la pose predicha.</p>
+
+
+</details>
+
+<p>TRAIN usa hasta 16 vistas por las particiones disponibles; no es un límite demostrado del modelo. VAL utiliza N=1/4/8 y TEST N=1/4/8/16/50, manteniendo las mismas anclas al variar el contexto.</p>
+
+
+</details>
+
+<details class="reading-fold" id="ttt-endonerf-metrics"><summary>2 · Métricas y comparación con zero-shot</summary>
+
+| Comparación | Pesos | Soporte |
+| --- | --- | --- |
+| Zero-shot | Oficiales, sin ajuste con EndoNeRF | Mismo clip reservado y máscara |
+| Fine-tuning | Adaptados solo con TRAIN; checkpoint elegido en VAL | Mismo clip reservado y máscara |
+
+<p>Se informan AbsRel, δ1, error local XYZ normalizado y discrepancia entre profundidad y puntos. Los errores sin ajuste y con una escala común se mantienen separados. No se presentan ATE/RPE contra identidad ni errores certificados en cm.</p>
+
+<div data-endonerf-slot="metrics" data-model="VGG-T³"><p>Las tablas se incorporan por secuencia, ronda y checkpoint; EndoNeRF conserva su propio protocolo y no se mezcla con las cifras métricas de C3VD/SCARED.</p>
+
+</div>
+</details>
+
+<details class="reading-fold" id="ttt-endonerf-views"><summary>3 · Vistas, nubes y trayectorias</summary>
+
+<div data-endonerf-slot="views" data-model="VGG-T³"><p>Las vistas comparadas utilizarán los mismos frames y ajustes de visualización. Las nubes se conservarán por frame, con todos los puntos de la imagen útil, y las trayectorias se identificarán como predichas. El tejido deformable no se interpreta como una única superficie estática.</p>
+
+</div>
+</details>
+
+<details class="reading-fold" id="ttt-endonerf-compare"><summary>4 · Comparar este dataset</summary>
+
+<p>La comparación principal enfrenta zero-shot y fine-tuning dentro de cada ronda. Las dos rondas representan entrenamientos independientes; invertir los clips es un control adicional de dependencia del caso.</p>
+
+
+</details>
+
+
+</details>
+
+<!-- ENDONERF-V1:TTT:END -->
+
 <details class="comparison-fold" id="comparadores"><summary>Comparación</summary>
 
 <details class="reading-fold"><summary>Métricas · elegir resultados y referencias</summary>
@@ -878,6 +1018,93 @@ Los datasets 4/5 se excluyeron por calibración. Dataset 6/keyframe 1 conserva e
 
 </details>
 
+<!-- ENDONERF-V1:VGGT:BEGIN -->
+<details class="dataset-fold" id="vg-endonerf"><summary>EndoNeRF</summary>
+
+<p>EndoNeRF aporta dos clips quirúrgicos reales con tejido deformable e instrumentos. La comparación base es zero-shot frente al fine-tuning del mismo modelo, sobre el mismo clip reservado.</p>
+
+<details class="reading-fold" id="vg-endonerf-split"><summary>1 · Datos, splitting y entrenamiento</summary>
+
+| Secuencia | Frames por cámara | RGB original | Referencia de profundidad |
+| --- | --- | --- | --- |
+| cutting_tissues_twice | 156 | 640 × 512 | 146 PNG uint8 + 10 uint16 |
+| pulling_soft_tissues | 63 | 640 × 512 | 39 PNG uint8 + 24 uint16 |
+
+<p>Entrada: RGB izquierdo completo. Las máscaras blancas marcan instrumentos; solo delimitan la supervisión y la evaluación. La profundidad procede de STTR-Light, sin conversión física verificada. Las poses identidad publicadas no se usan como trayectoria GT.</p>
+
+<details class="reading-fold"><summary>Splitting compartido · dos rondas independientes</summary>
+
+| Ronda | Entrenamiento | Separación | Validación | Evaluación reservada |
+| --- | --- | --- | --- | --- |
+| Cutting → Pulling | Cutting 0–95 (96) | Cutting 96–111 (16) | Cutting 112–155 (44) | Pulling 0–62 (63) |
+| Pulling → Cutting | Pulling 0–31 (32) | Pulling 32–47 (16) | Pulling 48–62 (15) | Cutting 0–155 (156) |
+
+<p>Índices desde 0, extremos incluidos. Ninguna ventana cruza las particiones. Cada ronda reinicia pesos oficiales; la validación temporal sigue correlacionada con su clip de entrenamiento.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>EN_VGGT_DP · receta adaptada</summary>
+
+<p>Profundidad y puntos oficiales afinables, con objetivo y muestreo comunes a EN_VN19A.</p>
+
+| Elemento | Configuración |
+| --- | --- |
+| Inicialización | Pesos oficiales independientes |
+| Módulos entrenables | Cabezas de profundidad y puntos |
+| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
+| Contextos de entrenamiento | 4/8/16 |
+| Vistas supervisadas por actualización | 2 |
+| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+
+
+</details>
+
+<details class="reading-fold"><summary>Comparación de splits y recetas</summary>
+
+<p>Los splits y el presupuesto por ronda son comunes. Las recetas difieren en contexto, pérdidas, normalización o muestreo. Son adaptaciones a EndoNeRF, con cámara congelada y puntos locales condicionados a la pose predicha.</p>
+
+
+</details>
+
+<p>TRAIN usa hasta 16 vistas por las particiones disponibles; no es un límite demostrado del modelo. VAL utiliza N=1/4/8 y TEST N=1/4/8/16/50, manteniendo las mismas anclas al variar el contexto.</p>
+
+
+</details>
+
+<details class="reading-fold" id="vg-endonerf-metrics"><summary>2 · Métricas y comparación con zero-shot</summary>
+
+| Comparación | Pesos | Soporte |
+| --- | --- | --- |
+| Zero-shot | Oficiales, sin ajuste con EndoNeRF | Mismo clip reservado y máscara |
+| Fine-tuning | Adaptados solo con TRAIN; checkpoint elegido en VAL | Mismo clip reservado y máscara |
+
+<p>Se informan AbsRel, δ1, error local XYZ normalizado y discrepancia entre profundidad y puntos. Los errores sin ajuste y con una escala común se mantienen separados. No se presentan ATE/RPE contra identidad ni errores certificados en cm.</p>
+
+<div data-endonerf-slot="metrics" data-model="VGGT"><p>Las tablas se incorporan por secuencia, ronda y checkpoint; EndoNeRF conserva su propio protocolo y no se mezcla con las cifras métricas de C3VD/SCARED.</p>
+
+</div>
+</details>
+
+<details class="reading-fold" id="vg-endonerf-views"><summary>3 · Vistas, nubes y trayectorias</summary>
+
+<div data-endonerf-slot="views" data-model="VGGT"><p>Las vistas comparadas utilizarán los mismos frames y ajustes de visualización. Las nubes se conservarán por frame, con todos los puntos de la imagen útil, y las trayectorias se identificarán como predichas. El tejido deformable no se interpreta como una única superficie estática.</p>
+
+</div>
+</details>
+
+<details class="reading-fold" id="vg-endonerf-compare"><summary>4 · Comparar este dataset</summary>
+
+<p>La comparación principal enfrenta zero-shot y fine-tuning dentro de cada ronda. Las dos rondas representan entrenamientos independientes; invertir los clips es un control adicional de dependencia del caso.</p>
+
+
+</details>
+
+
+</details>
+
+<!-- ENDONERF-V1:VGGT:END -->
+
 <details class="comparison-fold" id="vggt-comparadores"><summary>Comparación</summary>
 
 <details class="reading-fold"><summary>Métricas · elegir resultados y referencias</summary>
@@ -950,6 +1177,48 @@ Selecciona hasta cuatro resultados. Los porcentajes se calculan únicamente entr
 </details>
 
 <p id="comparacion-referencias-actuales">Referencias: VGGT R1-C3VD y depth-v2-SCARED; VGG-T³ V9-C3VD y candidatos SCARED documentados. Las recetas no igualan módulos ni presupuesto.</p>
+
+<!-- ENDONERF-V1:VS:BEGIN -->
+<details class="dataset-fold" id="endonerf-comparacion"><summary>EndoNeRF · comparación entre arquitecturas</summary>
+
+<p>La comparación más próxima entre arquitecturas utilizará EN_VGGT_DP y EN_VN19A: mismos splits, ventanas, pérdidas y supervisión densa. VN18 aporta además un contraste de receta; una diferencia entre recetas no demuestra un efecto causal de la arquitectura.</p>
+
+<details class="reading-fold"><summary>Métricas comparables</summary>
+
+| Métrica | Unidad | Interpretación |
+| --- | --- | --- |
+| AbsRel | Adimensional | Acuerdo con profundidad estéreo |
+| δ1 | % de píxeles válidos | Profundidad dentro del umbral 1.25 |
+| XYZ local / mediana de referencia | Adimensional | Geometría local condicionada a intrínsecas y cámara |
+| Discrepancia D/P | Adimensional | Coherencia entre salidas; no exactitud anatómica independiente |
+
+
+</details>
+
+<details class="reading-fold"><summary>Splits y entrenamiento</summary>
+
+| Ronda | Entrenamiento | Separación | Validación | Evaluación reservada |
+| --- | --- | --- | --- | --- |
+| Cutting → Pulling | Cutting 0–95 (96) | Cutting 96–111 (16) | Cutting 112–155 (44) | Pulling 0–62 (63) |
+| Pulling → Cutting | Pulling 0–31 (32) | Pulling 32–47 (16) | Pulling 48–62 (15) | Cutting 0–155 (156) |
+
+<p>Ambas arquitecturas ajustan profundidad y puntos desde sus propios pesos oficiales. La cámara permanece congelada porque las poses publicadas no son GT de movimiento.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>Vistas, nubes y trayectorias</summary>
+
+<p>Las comparaciones visuales de EndoNeRF se organizan por clip y frame, con el mismo protocolo de escala y sin atribuir exactitud de trayectoria a las poses identidad.</p>
+
+
+</details>
+
+<p><a href="contenido/endonerf_v1/protocolo.json">Consultar protocolo de EndoNeRF</a></p>
+
+</details>
+
+<!-- ENDONERF-V1:VS:END -->
 
 <details class="reading-fold" id="c3vd-r1-v9-pareado"><summary>C3VD · referencias actuales R1–V9 · comparación pareada</summary>
 
@@ -1175,7 +1444,7 @@ Todos los ensayos realizados se reúnen aquí. Cada ficha conserva la idea, el m
 
 <details class="experiments-menu" id="experimentos-menu"><summary>Experimentos realizados · por modelo y dataset</summary>
 
-<div class="experiment-controls" id="experiment-controls"><label>Buscar<input id="experiment-search" type="search" placeholder="Ventanas, escala, cámara, profundidad…"></label><label>Modelo<select id="experiment-model"><option value="">Todos</option><option>VGG-T³</option><option>VGGT</option><option>Comparativo</option></select></label><label>Dataset<select id="experiment-dataset"><option value="">Todos</option><option>C3VD</option><option>SCARED</option><option>Global</option></select></label><button id="experiment-reset" type="button">Limpiar filtros</button><button id="experiment-collapse" type="button">Cerrar fichas</button><span id="experiment-count"></span></div><p id="experiment-empty" hidden>No hay experimentos con estos filtros.</p>
+<div class="experiment-controls" id="experiment-controls"><label>Buscar<input id="experiment-search" type="search" placeholder="Ventanas, escala, cámara, profundidad…"></label><label>Modelo<select id="experiment-model"><option value="">Todos</option><option>VGG-T³</option><option>VGGT</option><option>Comparativo</option></select></label><label>Dataset<select id="experiment-dataset"><option value="">Todos</option><option>C3VD</option><option>SCARED</option><option>Global</option><option>EndoNeRF</option></select></label><button id="experiment-reset" type="button">Limpiar filtros</button><button id="experiment-collapse" type="button">Cerrar fichas</button><span id="experiment-count"></span></div><p id="experiment-empty" hidden>No hay experimentos con estos filtros.</p>
 
 <details class="experiment-model" id="experimentos-ttt"><summary>VGG-T³</summary>
 
@@ -5374,7 +5643,20 @@ En SCARED son 8 anclas con vídeo apto, de los datasets 8/9; en C3VD son 2 secue
 
 </details>
 
-<details class="experiment-model" id="vggt-vs-vgg-t3-experimentos"><summary>Comparaciones entre modelos</summary>
+<details class="experiment-model" id="vggt-vs-vgg-t3-experimentos"><summary>Comparaciones entre modelos</summary><!-- ENDONERF-V1:AUDIT:BEGIN -->
+<details class="experiment-group"><summary>EndoNeRF · datos y geometría</summary>
+<details class="experiment-card" id="exp-en-data01" data-research-card data-order="100" data-primary="Datos y geometría" data-problems="Datos y geometría" data-datasets="EndoNeRF" data-status="executed" data-negative="false" data-experiment data-model="Comparativo" data-scope="EndoNeRF">
+<summary><span class="card-status">Verificado en CPU</span><span class="card-id">EN-DATA01</span>Auditoría de EndoNeRF antes del fine-tuning</summary>
+<div class="card-content"><dl class="card-fields"><dt>Hipótesis / pregunta</dt><dd>La correspondencia de frames, máscaras, unidades y coordenadas debe comprobarse antes de supervisar profundidad o puntos.</dd>
+<dt>Cómo se realizó</dt><dd>Se auditaron los 219 frames de los ZIP y se ejecutaron 14 pruebas CPU de carga, intrínsecas, coordenadas, máscaras, escala compartida, calendarios y diseño de reanudación.</dd>
+<dt>Resultados</dt><dd>Cutting combina 146 mapas uint8 y 10 uint16; Pulling combina 39 y 24. Un 0.06516 % y 0.06321 % del tejido con profundidad positiva queda fuera de los límites publicados. Las poses son identidad y no hay unidad física certificada.</dd>
+<dt>Conclusión</dt><dd>Hay que conservar los valores de 16 bits, separar máscaras de instrumentos y evaluar la sensibilidad a extremos. Los puntos locales y la profundidad estéreo permiten preparar la adaptación, con cámara congelada.</dd>
+<dt>Estado de la hipótesis</dt><dd>Confirmada la necesidad de controles de datos. Las pruebas CPU no certifican el backward GPU ni una mejora de reconstrucción.</dd>
+</dl><p><a href="contenido/endonerf_v1/protocolo.json">Datos y protocolo verificados</a></p></div></details></details>
+
+<!-- ENDONERF-V1:AUDIT:END -->
+
+
 
 <details class="experiment-group"><summary>C3VD · 9 fichas</summary>
 
