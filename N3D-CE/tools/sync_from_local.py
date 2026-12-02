@@ -147,6 +147,7 @@ def main():
                 if any(r['experimento'] not in {'E10-B','E11-B','E07-B','E05-B'} for r in csv.DictReader(f)):raise RuntimeError('Only four summary tables are approved')
         if (src/'tablas'/name).exists():copy(src/'tablas'/name,dst/'tablas'/name)
     copy(src/'contenido/endonerf_v1/protocolo.json',dst/'contenido/endonerf_v1/protocolo.json')
+    copy(src/'contenido/endonerf_v1/resultados_vn18.json',dst/'contenido/endonerf_v1/resultados_vn18.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')
     copy(src/'contenido/vggt_reproduction_r1/summary.json',dst/'contenido/vggt_reproduction_r1/summary.json')
     # VGGT_R1_REVIEW_20261123_PUBLIC_ASSETS

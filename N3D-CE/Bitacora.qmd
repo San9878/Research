@@ -468,129 +468,137 @@ Mismas 50 RGB a 336×266; GT medido en el ancla; escala positiva de profundidad,
 <!-- ENDONERF-V1:TTT:BEGIN -->
 <details class="dataset-fold" id="ttt-endonerf"><summary>EndoNeRF</summary>
 
-<p>EndoNeRF aporta dos clips quirúrgicos reales con tejido deformable e instrumentos. La comparación base es zero-shot frente al fine-tuning del mismo modelo, sobre el mismo clip reservado.</p>
+<p>EN_VN18 completó 1620 actualizaciones desde pesos oficiales de VGG-T³. Se entrenó con Cutting y se evaluó en Pulling sin usar ese clip para elegir el checkpoint. BEST y FINAL contienen las mismas cabezas del paso 1620.</p>
+
+<p>Resultado principal: mejora la profundidad ajustada en la selección de 50 vistas de Pulling, pero empeoran los puntos directos y la coherencia D/P. No se demuestra una mejora conjunta de reconstrucción.</p>
 
 <details class="reading-fold" id="ttt-endonerf-split"><summary>1 · Datos, splitting y entrenamiento</summary>
 
-| Secuencia | Frames por cámara | RGB original | Referencia de profundidad |
+| Uso | Secuencia | Frames disponibles | Uso efectivo |
 | --- | --- | --- | --- |
-| cutting_tissues_twice | 156 | 640 × 512 | 146 PNG uint8 + 10 uint16 |
-| pulling_soft_tissues | 63 | 640 × 512 | 39 PNG uint8 + 24 uint16 |
+| TRAIN | Cutting | 0–95 · 96 | 96 frames supervisados; 36 ventanas N=4/8/16 |
+| Separación | Cutting | 96–111 · 16 | Sin entrenamiento ni selección |
+| VAL | Cutting | 112–155 · 44 | Anclas 112/130/148 con N=1/4/8; 9 ventanas |
+| TEST | Pulling | 0–62 · 63 | 16 ventanas; N=1/4/8/16/50; una selección de 50 vistas cubre el clip completo |
 
-<p>Entrada: RGB izquierdo completo. Las máscaras blancas marcan instrumentos; solo delimitan la supervisión y la evaluación. La profundidad procede de STTR-Light, sin conversión física verificada. Las poses identidad publicadas no se usan como trayectoria GT.</p>
+<p>Índices desde 0. No cruzan ventanas entre particiones. Las 44 imágenes disponibles de VAL no equivalen a 44 anclas puntuadas: la selección utiliza tres anclas y su contexto. Las ventanas reservadas se solapan y no representan secuencias independientes.</p>
 
-<details class="reading-fold"><summary>Splitting compartido · dos rondas independientes</summary>
+<details class="reading-fold"><summary>EN_VN18 · entrenamiento realizado</summary>
 
-| Ronda | Entrenamiento | Separación | Validación | Evaluación reservada |
-| --- | --- | --- | --- | --- |
-| Cutting → Pulling | Cutting 0–95 (96) | Cutting 96–111 (16) | Cutting 112–155 (44) | Pulling 0–62 (63) |
-| Pulling → Cutting | Pulling 0–31 (32) | Pulling 32–47 (16) | Pulling 48–62 (15) | Cutting 0–155 (156) |
-
-<p>Índices desde 0, extremos incluidos. Ninguna ventana cruza las particiones. Cada ronda reinicia pesos oficiales; la validación temporal sigue correlacionada con su clip de entrenamiento.</p>
-
-
-</details>
-
-<details class="reading-fold"><summary>EN_VN18 · receta adaptada</summary>
-
-<p>Regresión y confianza nativas; normalización por contexto; clipping por cabeza.</p>
-
-| Elemento | Configuración |
+| Elemento | Configuración efectiva |
 | --- | --- |
-| Inicialización | Pesos oficiales independientes |
-| Módulos entrenables | Cabezas de profundidad y puntos |
-| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
-| Contextos de entrenamiento | 4/8/16 |
-| Vistas supervisadas por actualización | 2 |
-| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
+| Inicialización | Pesos oficiales independientes; no pesos C3VD/SCARED |
+| Entrenables | Cabezas de profundidad y puntos; 65309190 valores guardados |
+| Congelados | Encoder, cámara y parámetros TTT persistentes; 2 pasos internos TTT activos |
+| Entradas | RGB izquierdo con instrumentos; 336 × 336 con letterbox |
+| Pérdidas | Regresión/confianza nativas de profundidad y puntos locales; normalización por contexto; sin auxiliar de normales medida |
+| Optimizador | AdamW · LR 1e-5 · betas 0.9/0.95 · WD 0.01 |
+| Calendario | 1620 pasos; warmup 5 % y cosine hasta 0.1 del LR; semilla 1234 |
+| Supervisión | 2 vistas por actualización; 3240 supervisiones contando repeticiones; clipping 1 por cabeza |
+| Checkpoint | Validación cada 162 pasos; BEST=FINAL en 1620; LAST guarda optimizador y RNG |
 
 
 </details>
 
-<details class="reading-fold"><summary>EN_V9 · receta adaptada</summary>
-
-<p>Objetivo local inspirado en V9; selección aleatoria.</p>
-
-| Elemento | Configuración |
-| --- | --- |
-| Inicialización | Pesos oficiales independientes |
-| Módulos entrenables | Cabezas de profundidad y puntos |
-| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
-| Contextos de entrenamiento | 16 |
-| Vistas supervisadas por actualización | 2 |
-| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
-
-
-</details>
-
-<details class="reading-fold"><summary>EN_VN19A · receta adaptada</summary>
-
-<p>Mismo objetivo fijo de EN_V9; selección aleatoria.</p>
-
-| Elemento | Configuración |
-| --- | --- |
-| Inicialización | Pesos oficiales independientes |
-| Módulos entrenables | Cabezas de profundidad y puntos |
-| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
-| Contextos de entrenamiento | 4/8/16 |
-| Vistas supervisadas por actualización | 2 |
-| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
-
-
-</details>
-
-<details class="reading-fold"><summary>EN_VN19B · receta adaptada</summary>
-
-<p>Mismas ventanas que A; cobertura y posterior prioridad por profundidad.</p>
-
-| Elemento | Configuración |
-| --- | --- |
-| Inicialización | Pesos oficiales independientes |
-| Módulos entrenables | Cabezas de profundidad y puntos |
-| Módulos congelados | Encoder y cámara; parámetros persistentes TTT cuando corresponde |
-| Contextos de entrenamiento | 4/8/16 |
-| Vistas supervisadas por actualización | 2 |
-| Pasos · Cutting → Pulling / inversa | 1620 / 500 |
-
-
-</details>
-
-<details class="reading-fold"><summary>Comparación de splits y recetas</summary>
-
-<p>Los splits y el presupuesto por ronda son comunes. Las recetas difieren en contexto, pérdidas, normalización o muestreo. Son adaptaciones a EndoNeRF, con cámara congelada y puntos locales condicionados a la pose predicha.</p>
-
-
-</details>
-
-<p>TRAIN usa hasta 16 vistas por las particiones disponibles; no es un límite demostrado del modelo. VAL utiliza N=1/4/8 y TEST N=1/4/8/16/50, manteniendo las mismas anclas al variar el contexto.</p>
+<p>La referencia es profundidad estéreo estimada por STTR-Light, con sus límites publicados y máscara de tejido. Se conservan los valores uint8/uint16 originales. No hay unidad física ni trayectoria GT certificadas; la cámara queda congelada y los puntos directos se evalúan en coordenadas locales usando esa pose predicha.</p>
 
 
 </details>
 
 <details class="reading-fold" id="ttt-endonerf-metrics"><summary>2 · Métricas y comparación con zero-shot</summary>
 
-| Comparación | Pesos | Soporte |
+<p>Protocolo común: Pulling reservado, mismas RGB, máscaras e intrínsecas de referencia, resolución 336 × 336. Se ajusta una única escala mediante la profundidad de referencia sobre las vistas puntuadas y se aplica también a los puntos. No se utiliza ICP. Los errores XYZ/P son adimensionales, normalizados por la mediana de profundidad de cada frame.</p>
+
+<details class="reading-fold"><summary>Pulling · 50 vistas a lo largo de todo el clip</summary>
+
+| Métrica | Zero-shot | EN_VN18 | Cambio favorable (%) |
+| --- | --- | --- | --- |
+| AbsRel ↓ | 0.11445 | 0.10349 | +9.58 |
+| δ1 (%) ↑ | 82.19491 | 89.03979 | +8.33 |
+| RMSE profundidad relativo ↓ | 0.17189 | 0.12648 | +26.42 |
+| XYZ local desde profundidad ↓ | 0.14156 | 0.10025 | +29.18 |
+| XYZ local p95 ↓ | 0.35251 | 0.29846 | +15.33 |
+| Puntos directos locales ↓ | 0.16094 | 0.20120 | -25.02 |
+| Discrepancia D/P ↓ | 0.04891 | 0.15237 | -211.54 |
+
+<p>La selección contiene 50 de los 63 frames, no los 63. δ1 gana 6.84 puntos porcentuales. La discrepancia D/P aumenta hasta 3.12 veces. Estos resultados describen acuerdo con la referencia estéreo, no una superficie anatómica medida ni exactitud de trayectoria.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>Mismas anclas · sensibilidad al contexto</summary>
+
+| N | AbsRel ZS | AbsRel VN18 | Mejora AbsRel (%) | Mejora puntos directos (%) |
+| --- | --- | --- | --- | --- |
+| 1 | 0.11498 | 0.12372 | -7.60 | -25.37 |
+| 4 | 0.12702 | 0.12868 | -1.30 | -33.65 |
+| 8 | 0.12723 | 0.12720 | +0.03 | -34.86 |
+| 16 | 0.12573 | 0.12746 | -1.37 | -35.57 |
+| 50 | 0.12265 | 0.12792 | -4.30 | -40.43 |
+
+| Métrica | Zero-shot | EN_VN18 | Cambio favorable (%) |
+| --- | --- | --- | --- |
+| AbsRel ↓ | 0.12352 | 0.12700 | -2.81 |
+| δ1 (%) ↑ | 80.61482 | 84.04928 | +4.26 |
+| XYZ local desde profundidad ↓ | 0.14896 | 0.11878 | +20.26 |
+| Puntos directos locales ↓ | 0.16565 | 0.22217 | -34.12 |
+| Discrepancia D/P ↓ | 0.04089 | 0.14877 | -263.83 |
+
+<p>Se puntúan siempre las anclas 0/6/13; cada N pesa igual. La escala se ajusta sobre el ancla evaluada. El promedio evita incluir de nuevo el ancla de la selección global N50. Los puntos directos empeoran en todas las 16 ventanas; AbsRel mejora en 5 de 16. No hay un beneficio uniforme de añadir contexto.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>Sin ajuste de escala · misma selección N50</summary>
+
+| Métrica | Zero-shot | EN_VN18 | Cambio favorable (%) |
+| --- | --- | --- | --- |
+| AbsRel ↓ | 0.19024 | 0.25246 | -32.71 |
+| δ1 (%) ↑ | 59.73498 | 20.94942 | -64.93 |
+| RMSE profundidad relativo ↓ | 0.27707 | 0.30245 | -9.16 |
+| XYZ local desde profundidad ↓ | 0.24236 | 0.29812 | -23.01 |
+| XYZ local p95 ↓ | 0.53532 | 0.49249 | +8.00 |
+| Puntos directos locales ↓ | 0.26430 | 0.32381 | -22.52 |
+| Discrepancia D/P ↓ | 0.04135 | 0.11212 | -171.13 |
+
+<p>La escala ajustada pasa de 1.18272 a 1.35902. Sin ajuste, AbsRel empeora de 0.19024 a 0.25246. La normalización del entrenamiento puede influir en esta escala; estos números no certifican ni comparan unidades métricas autónomas.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>Validación y selección de BEST</summary>
+
+| Cutting · VAL | AbsRel ↓ | Puntos directos locales ↓ |
 | --- | --- | --- |
-| Zero-shot | Oficiales, sin ajuste con EndoNeRF | Mismo clip reservado y máscara |
-| Fine-tuning | Adaptados solo con TRAIN; checkpoint elegido en VAL | Mismo clip reservado y máscara |
+| Oficial, antes del ajuste | 0.18733 | 0.22460 |
+| EN_VN18 · 1620 | 0.02003 | 0.03721 |
 
-<p>Se informan AbsRel, δ1, error local XYZ normalizado y discrepancia entre profundidad y puntos. Los errores sin ajuste y con una escala común se mantienen separados. No se presentan ATE/RPE contra identidad ni errores certificados en cm.</p>
+<p>En VAL, AbsRel mejora 89.31 % y los puntos locales 83.43 %. BEST cumple las guardas locales de validación, pero Pulling no mantiene esa mejora conjunta. Esto demuestra dependencia del clip; no identifica por sí solo la causa ni justifica seleccionar otro checkpoint con TEST.</p>
 
-<div data-endonerf-slot="metrics" data-model="VGG-T³"><p>Las tablas se incorporan por secuencia, ronda y checkpoint; EndoNeRF conserva su propio protocolo y no se mezcla con las cifras métricas de C3VD/SCARED.</p>
 
-</div>
+</details>
+
+<details class="reading-fold"><summary>Integridad y sensibilidad de la referencia</summary>
+
+<p>Verificados: calendario real de 1620 pasos, gradientes finitos, 48 manifiestos con hash y seis recálculos CPU de métricas. Encoder y cámara no cambiaron; BEST, FINAL y LAST guardan las mismas cabezas. La reanudación del preflight difirió como máximo 7.45e-9 en los pesos. Incluyendo todos los valores positivos de referencia, las conclusiones N50 se mantienen: AbsRel 0.11460 → 0.10354 y puntos directos 0.16358 → 0.20369.</p>
+
+<p><a href="contenido/endonerf_v1/resultados_vn18.json">Resultados, controles y hashes</a></p>
+
+</details>
+
+
 </details>
 
 <details class="reading-fold" id="ttt-endonerf-views"><summary>3 · Vistas, nubes y trayectorias</summary>
 
-<div data-endonerf-slot="views" data-model="VGG-T³"><p>Las vistas comparadas utilizarán los mismos frames y ajustes de visualización. Las nubes se conservarán por frame, con todos los puntos de la imagen útil, y las trayectorias se identificarán como predichas. El tejido deformable no se interpreta como una única superficie estática.</p>
+<p>Las predicciones densas y poses predichas quedaron guardadas para las 16 ventanas, tanto zero-shot como VN18. Se conservaron todos los píxeles de la imagen útil. El resultado cuantitativo distingue la ruta de profundidad de la cabeza de puntos; no se fusiona tejido deformable como si fuera una superficie estática con GT global.</p>
 
-</div>
+
 </details>
 
 <details class="reading-fold" id="ttt-endonerf-compare"><summary>4 · Comparar este dataset</summary>
 
-<p>La comparación principal enfrenta zero-shot y fine-tuning dentro de cada ronda. Las dos rondas representan entrenamientos independientes; invertir los clips es un control adicional de dependencia del caso.</p>
+<p>Para profundidad ajustada en la selección N50, VN18 supera al zero-shot. Para puntos directos y coherencia D/P, el zero-shot sigue siendo mejor. Se conserva la referencia oficial: esta corrida no aporta un ganador conjunto de reconstrucción.</p>
 
 
 </details>
@@ -1447,6 +1455,20 @@ Todos los ensayos realizados se reúnen aquí. Cada ficha conserva la idea, el m
 <div class="experiment-controls" id="experiment-controls"><label>Buscar<input id="experiment-search" type="search" placeholder="Ventanas, escala, cámara, profundidad…"></label><label>Modelo<select id="experiment-model"><option value="">Todos</option><option>VGG-T³</option><option>VGGT</option><option>Comparativo</option></select></label><label>Dataset<select id="experiment-dataset"><option value="">Todos</option><option>C3VD</option><option>SCARED</option><option>Global</option><option>EndoNeRF</option></select></label><button id="experiment-reset" type="button">Limpiar filtros</button><button id="experiment-collapse" type="button">Cerrar fichas</button><span id="experiment-count"></span></div><p id="experiment-empty" hidden>No hay experimentos con estos filtros.</p>
 
 <details class="experiment-model" id="experimentos-ttt"><summary>VGG-T³</summary>
+
+<details class="experiment-group"><summary>EndoNeRF</summary>
+<details class="experiment-card" id="exp-en-ft01" data-research-card data-order="101" data-primary="Geometría, cámara y datos" data-problems="Geometría, cámara y datos" data-datasets="EndoNeRF" data-status="executed" data-negative="true" data-experiment data-model="VGG-T³" data-scope="EndoNeRF">
+<summary><span class="card-status">Resultado mixto</span><span class="card-id">EN-FT01</span>VN18 · Cutting → Pulling</summary>
+<div class="card-content"><dl class="card-fields"><dt>Hipótesis / pregunta</dt><dd>Afinar profundidad y puntos en Cutting podría mejorar su reconstrucción conjunta en Pulling reservado.</dd>
+<dt>Cómo se realizó</dt><dd>EN_VN18 desde pesos oficiales; cabezas D/P, cámara congelada; 1620 pasos; N=4/8/16 y dos vistas supervisadas por paso. BEST se seleccionó con tres anclas de VAL Cutting. Se comparó con zero-shot sobre las mismas 16 ventanas Pulling.</dd>
+<dt>Controles</dt><dd>Mismas RGB, máscaras, intrínsecas y cámaras congeladas; hashes de 48 manifiestos y recálculos CPU. BEST=FINAL; TEST no seleccionó pesos.</dd>
+<dt>Resultados</dt><dd>Pulling N50 ajustado: AbsRel mejora 9.58 % y XYZ desde profundidad 29.18 %; puntos directos empeoran 25.02 % y D/P 211.54 %. En las mismas anclas de todos los contextos, AbsRel empeora 2.81 % y puntos directos 34.12 %.</dd>
+<dt>Conclusión</dt><dd>Mejorar en validación temporal y en algunas métricas de profundidad no garantiza transferir puntos y coherencia entre salidas al otro clip.</dd>
+<dt>Estado de la hipótesis</dt><dd>No respaldada como mejora conjunta; resultado mixto. No se sustituye el zero-shot como referencia.</dd>
+<dt>Limitaciones</dt><dd>Dos clips, ventanas solapadas y referencia estéreo estimada. No hay escala física, superficie medida ni trayectoria GT certificadas. La causa del deterioro no se aísla con esta sola receta.</dd>
+</dl><p><a href="#ttt-endonerf-metrics">Tablas y protocolo</a></p></div></details></details>
+
+
 
 <details class="experiment-group"><summary>C3VD · 35 fichas</summary>
 
