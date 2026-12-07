@@ -48,6 +48,10 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 20px); }
 .book-brand:hover { color: white; }
 .book-brand strong { font-size: 15px; font-weight: 700; letter-spacing: .05em; }
 .book-brand span { color: #c6d1dc; padding-left: 12px; border-left: 1px solid #526478; font-size: 12px; }
+.book-tools { display: flex; align-items: center; gap: 6px; }
+.book-tools a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 11px; color: #f8f5ee; border: 1px solid #65788b; border-radius: 4px; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.book-tools a:hover { color: white; background: #28445f; border-color: #99adbe; }
+
 .book-language-switch.marine-bar > label { margin-left: auto; color: #d4dde6; font-size: 12px; }
 .book-language-switch.marine-bar > select {
   min-height: 38px; max-width: 205px; padding: 7px 10px; border: 1px solid #65788b;
@@ -66,7 +70,7 @@ main [id] { scroll-margin-top: calc(var(--bar-height) + 20px); }
 .marine-bar .book-contents[open] > summary { background: #28445f; border-color: #99adbe; }
 .marine-bar .book-contents-panel {
   position: absolute; top: calc(100% + 14px); left: 0; width: min(380px, calc(100vw - 32px));
-  max-height: calc(100dvh - 100px); margin: 0; padding: 18px; overflow-y: auto;
+  max-height: calc(100dvh - var(--bar-height) - 24px); margin: 0; padding: 18px; overflow-y: auto;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: 5px; box-shadow: 0 12px 36px #13283f26;
 }
@@ -224,8 +228,13 @@ code { background: #e9edf0; color: #254866; }
 input[type=range], input[type=checkbox] { accent-color: #245b87; }
 
 @media (max-width: 760px) {
-  :root { --bar-height: 62px; }
-  .book-language-switch.marine-bar { padding: 10px 14px; gap: 10px; }
+  :root { --bar-height: 110px; }
+  .book-language-switch.marine-bar { padding: 10px 14px; gap: 6px 10px; flex-wrap: wrap; align-content: center; }
+  .book-brand { order: 1; }
+  .marine-bar .book-contents { order: 2; }
+  .book-language-switch.marine-bar > select { order: 3; }
+  .book-tools { order: 4; flex-basis: 100%; gap: 8px; }
+  .book-tools a { flex: 1; min-height: 32px; padding: 5px 9px; }
   .book-brand span, .book-language-switch.marine-bar > label { display: none; }
   .book-brand strong { font-size: 13px; letter-spacing: .02em; }
   .marine-bar .book-contents { margin-left: auto; }

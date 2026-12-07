@@ -115,6 +115,31 @@
         if (event.key === 'Escape' && menu.open) { event.preventDefault(); menu.open = false; trigger.focus(); }
       });
     }
+    const tools = document.createElement('nav');
+    tools.className = 'book-tools';
+    const toolLinks = [];
+    for (const tab of ['clouds', 'metrics']) {
+      const link = document.createElement('a');
+      link.id = 'book-tool-' + tab;
+      const destination = new URL('../reconstrucciones/interactivo/comparador.html', scriptURL);
+      destination.searchParams.set('tab', tab);
+      link.href = destination.href;
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (main && window.BookComparators?.browse) {
+          event.preventDefault();
+          if (menu) menu.open = false;
+          window.BookComparators.browse(tab);
+        } else if (app) {
+          event.preventDefault();
+          document.getElementById('tab-' + tab)?.click();
+          document.querySelector('.tabs')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
+      tools.append(link);
+      toolLinks.push({ link, tab });
+    }
+    (menu || brand).after(tools);
     let top;
     if (main) {
       top = document.createElement('button');
@@ -136,6 +161,14 @@
     }
     function translate() {
       const en = window.BookI18n?.language() === 'en';
+      tools.setAttribute('aria-label', en ? 'Comparison tools' : 'Herramientas de comparación');
+      for (const { link, tab } of toolLinks) {
+        link.textContent = tab === 'clouds' ? (en ? '3D clouds' : 'Nubes 3D') : (en ? 'Metrics' : 'Métricas');
+        link.title = tab === 'clouds' ? (en ? 'Open the point-cloud viewer' : 'Abrir el visor de nubes de puntos') : (en ? 'Open the metric comparator' : 'Abrir el comparador de métricas');
+        const destination = new URL(link.href);
+        destination.searchParams.set('lang', en ? 'en' : 'es');
+        link.href = destination.href;
+      }
       caption.textContent = en ? 'Research notebook' : 'Bitácora de investigación';
       brand.title = en ? 'Back to the notebook overview' : 'Volver al resumen de la bitácora';
       if (menu) {
