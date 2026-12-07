@@ -6121,6 +6121,8 @@ P15/P16 consolidan las pruebas ya ejecutadas; no añaden entrenamientos ni convi
 
 ## Fundamentos y propuesta {#fundamentos-propuesta}
 
+<p class="proposal-status">Trabajo en progreso.</p>
+
 ```{=html}
 <details class="research-draft" id="research-document">
 <summary>Documento de investigación · título, introducción, problema e hipótesis</summary>

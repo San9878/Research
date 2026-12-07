@@ -39,7 +39,7 @@
   for(const [canvas,state] of charts){
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)continue;
    const ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
-   const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.fillStyle='#f7faf8';ctx.fillRect(0,0,rect.width,rect.height);
+   const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.fillStyle='#f9f7f2';ctx.fillRect(0,0,rect.width,rect.height);
    const cy=Math.cos(pose.yaw),sy=Math.sin(pose.yaw),cp=Math.cos(pose.pitch),sp=Math.sin(pose.pitch),factor=.77*Math.min(rect.width,rect.height)*pose.zoom/extent;
    const project=p=>{const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2],u=cy*x+sy*z,v=-sy*x+cy*z;return [rect.width/2+factor*u+pose.x,rect.height/2+factor*(cp*y-sp*v)+pose.y]};
    state.candidates=[];
@@ -53,7 +53,7 @@
      p.forEach(([x,y],i)=>{ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,i===p.length-1?5:2.3,0,2*Math.PI);ctx.fill();if(!isGT)state.candidates.push({x,y,row:r,index:i})});
     }
    }
-   ctx.fillStyle='#496b5c';ctx.font='12px system-ui';ctx.fillText(t('Centros de cámara · cm'),12,22);
+   ctx.fillStyle='#536373';ctx.font='12px system-ui';ctx.fillText(t('Centros de cámara · cm'),12,22);
   }
  }
  function bind(c){
