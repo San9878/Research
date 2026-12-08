@@ -1488,6 +1488,254 @@ Las comparaciones anteriores se conservan en [los experimentos comparativos](#vg
 
 </details>
 
+## Datasets {#datasets}
+
+<details class="reading-fold" id="datasets-catalogue"><summary>Datasets del proyecto · contenido, formatos y estructura</summary>
+
+<p>Las fichas distinguen imágenes reales, tipo de tejido y origen de la referencia. Un dataset aporta observaciones y etiquetas; AbsRel, CD o ATE son cálculos del evaluador, no campos precomputados de esos archivos. Los tamaños son de paquetes ZIP locales, sin pesos, predicciones ni cachés.</p>
+
+<details class="dataset-fold" id="dataset-card-c3vd"><summary>C3VD · colonoscopia real sobre phantom</summary>
+
+<p>Imágenes reales de colonoscopia sobre modelos físicos de colon (phantoms), con geometría de referencia renderizada desde el modelo 3D registrado. No son imágenes RGB sintéticas ni tejido humano in vivo.</p>
+
+<p class="paper-note"><a href="https://doi.org/10.1016/j.media.2023.102956" target="_blank" rel="noopener">Bobrow et al. · Colonoscopy 3D Video Dataset with Paired Depth from 2D–3D Registration · Medical Image Analysis, 2023</a></p>
+
+<p>La publicación reúne 22 vídeos cortos registrados, con 10015 frames, y 4 vídeos de exploración del colon completo. Los vídeos largos incluyen poses y modelo 3D; no se presupone que tengan las mismas etiquetas densas por frame que los 22 vídeos cortos.</p>
+
+<details class="reading-fold"><summary>1 · Qué contiene y en qué formato</summary>
+
+| Dato de referencia | Archivo / formato | Dimensiones y unidades |
+| --- | --- | --- |
+| RGB | *_color.png · uint8 | 1350 × 1080 × 3 |
+| Profundidad axial Z | *_depth.tiff · uint16 | 1350 × 1080; 0–100 mm codificados en 0–65535 |
+| Normales de superficie | *_normals.tiff · uint16 | 1350 × 1080 × 3; componentes en [−1,1] codificadas |
+| Flujo óptico | *_flow.tiff · uint16 | 1350 × 1080 × 3; X/Y en píxeles, rango publicado ±20; hacia el frame anterior |
+| Oclusión | *_occlusion.png · uint8 | 1350 × 1080; máscara binaria 0/255 |
+| Poses | pose.txt | Matriz cámara→mundo 4 × 4 por frame; traslación en mm |
+| Superficie y cobertura | coverage_mesh.obj | Malla triangular con cobertura observada/no observada |
+| Calibración | cfhq190l_omnidirectional_*.txt | Parámetros omnidireccionales; distribución separada |
+
+<p>Las dimensiones indicadas se verificaron en los archivos centrales originales; no describen una resolución universal del modelo. El primer frame no tiene flujo hacia una vista anterior.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>2 · Estructura de archivos</summary>
+
+<pre translate="no"><code>C3VD/
+  raw/&lt;sequence&gt;.zip
+    &lt;sequence&gt;/0000_color.png
+    &lt;sequence&gt;/0000_depth.tiff
+    &lt;sequence&gt;/0000_normals.tiff
+    &lt;sequence&gt;/0000_occlusion.png
+    &lt;sequence&gt;/0001_flow.tiff
+    &lt;sequence&gt;/pose.txt
+    &lt;sequence&gt;/coverage_mesh.obj
+  calibration/*.zip
+  geometry_v2/&lt;sequence&gt;_geometry_v2.zip
+    frames/*_color.png
+    frames/*_depth.tiff
+    pose.txt
+    valid_fov.png
+    geometry.json</code></pre>
+
+
+</details>
+
+<details class="reading-fold"><summary>3 · Copia local y preparación</summary>
+
+| Paquete central | Cantidad | Tamaño ZIP |
+| --- | --- | --- |
+| Originales raw | 8 ZIP · 5395 frames | 46.961 GiB |
+| geometry_v2 | 8 ZIP | 3.627 GiB |
+| Calibración | 2 ZIP | 45.84 MiB |
+
+<p>Este inventario corresponde a las carpetas centrales revisadas; no es el tamaño de toda la distribución pública ni de cachés/resultados. geometry_v2 es nuestra rectificación local a 518 × 518, con K virtual y máscara de campo válido; no es el dataset externo C3VDv2. Conserva RGB, profundidad, poses y máscara, mientras que las otras modalidades permanecen en los originales.</p>
+
+<p><a href="#ttt-c3vd-split">VGG-T³ · splits por versión</a> · <a href="#vg-c3vd-split">VGGT · splits por versión</a></p>
+
+</details>
+
+<details class="reading-fold"><summary>4 · Qué métricas permiten estas referencias</summary>
+
+| Familia | Métricas calculadas en la evaluación |
+| --- | --- |
+| Profundidad | AbsRel, δ1, RMSE |
+| Geometría y superficie | XYZ medio/p95, CD, NC, Accuracy, Completeness, Overall |
+| Cámara | ATE, RPEr, RPEt, AUC de poses y error focal |
+| Cobertura | Fracción de superficie dentro de un umbral, con el soporte declarado |
+
+<p>Estas métricas se calculan con predicción y referencia; no vienen precomputadas dentro del dataset. Escala, máscaras, Sim(3), ICP, resolución y soporte dependen de cada protocolo.</p>
+
+
+</details>
+
+
+</details>
+
+<details class="dataset-fold" id="dataset-card-scared"><summary>SCARED · tejido porcino y luz estructurada</summary>
+
+<p>Imágenes reales de tejido porcino de cadáver, adquiridas con un robot da Vinci Xi. La geometría medida procede de luz estructurada en keyframes concretos. No es un dataset sintético ni una colección de colonoscopias humanas.</p>
+
+<p class="paper-note"><a href="https://arxiv.org/abs/2101.01133" target="_blank" rel="noopener">Allan et al. · Stereo Correspondence and Reconstruction of Endoscopic Data Challenge · 2021</a></p>
+
+<p>El challenge publicó 7 datasets de entrenamiento y 2 de test, con 4–5 keyframes por dataset. Nuestra copia contiene 45 anclas originales, además de 35 vídeos procesados con 28857 imágenes RGB; esto no significa que todas esas imágenes tengan profundidad medida.</p>
+
+<details class="reading-fold"><summary>1 · Qué contiene y en qué formato</summary>
+
+| Dato de referencia | Archivo / formato | Dimensiones y unidades |
+| --- | --- | --- |
+| RGB del ancla | Left_Image.png · uint8 | 1280 × 1024; archivo RGBA, entrada del modelo convertida a RGB |
+| Geometría medida | left_depth_map.tiff · float32 | 1280 × 1024 × 3; XYZ en mm. Z proporciona profundidad |
+| Calibración estéreo | endoscope_calibration.yaml | M1/M2, D1/D2, R, T |
+| RGB temporal procesado | data/*.jpg · uint8 | 320 × 256 × 3 en los paquetes aportados |
+| Cinemática y metadatos | frame_data.tar.gz → frame_data*.json | Calibración, timestamps y poses del robot, cuando están disponibles |
+| Validez | Derivada del XYZ | Coordenadas finitas y Z positiva; no es una máscara GT de instrumentos |
+
+<p>El nombre left_depth_map.tiff puede resultar engañoso: el archivo contiene tres coordenadas, no un mapa escalar uint16. Las intrínsecas deben adaptarse al cambiar entre el ancla original, el JPEG temporal y la entrada rectificada.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>2 · Estructura de archivos</summary>
+
+<pre translate="no"><code>SCARED/
+  SCARED-...-002.zip / SCARED-...-003.zip
+    SCARED/datasetN.zip
+      datasetN/keyframeK/data/*.jpg
+    SCARED/poses.zip
+      poses/datasetN/keyframeK/data/frame_data/*.json
+  gt_keyframes_v1/SCARED_dataset_NN_original_keyframes.zip
+    dataset_N/keyframe_K/Left_Image.png
+    dataset_N/keyframe_K/left_depth_map.tiff
+    dataset_N/keyframe_K/endoscope_calibration.yaml
+    dataset_N/keyframe_K/data/frame_data.tar.gz</code></pre>
+
+<p>El árbol muestra las dos presentaciones locales y no garantiza todos los ficheros en cada keyframe. En datasets 8/9, los keyframes originales se numeran 0–4; la copia procesada usa otra numeración. La correspondencia se resuelve con el crosswalk verificado, no sumando índices implícitamente.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>3 · Copia local y selección utilizable</summary>
+
+| Paquete / selección | Contenido | Tamaño ZIP |
+| --- | --- | --- |
+| Paquetes aportados | 2 ZIP exteriores con RGB, metadatos y auxiliares | 1.049 GiB |
+| Anclas originales | 9 ZIP · 45 keyframes | 533.83 MiB |
+| Anclas aceptadas para geometría | 35 en datasets 1/2/3/6/7/8/9 | Subconjunto; no suma otra copia |
+
+<p>Nuestro split local usa datasets 1/2/3/6 para TRAIN, 7 para VAL y 8/9 reservados. Los datasets 4/5 permanecen fuera por los problemas de calibración documentados. Dataset6/keyframe1 conserva su ancla medida, pero el vídeo está en cuarentena temporal. No se certifica una trayectoria GT temporal con la cinemática disponible. Los tamaños excluyen Hamlyn y archivos ajenos guardados junto a SCARED.</p>
+
+<p><a href="#ttt-scared-split">VGG-T³ · splits por versión</a> · <a href="#vg-scared-split">VGGT · splits por versión</a></p>
+
+</details>
+
+<details class="reading-fold"><summary>4 · Qué métricas permiten estas referencias</summary>
+
+| Soporte | Qué se puede evaluar |
+| --- | --- |
+| Ancla medida | MAE, AbsRel, δ1, RMSE, XYZ medio/p95 |
+| Superficie del ancla | CD/NC con muestreo y estimación de normales declarados |
+| Secuencia temporal | Consistencia predicha; no ATE/RPE GT certificados en nuestro protocolo |
+
+<p>El challenge original usa MAE de profundidad en mm. N=50 en nuestras inferencias aporta contexto: el error contra GT se calcula en el ancla medida, no sobre 50 mapas de profundidad medidos.</p>
+
+
+</details>
+
+
+</details>
+
+<details class="dataset-fold" id="dataset-card-endonerf"><summary>EndoNeRF · cirugía real y tejido deformable</summary>
+
+<p>Vídeos estéreo reales de cirugía robótica con tejido deformable e instrumentos. Aquí EndoNeRF identifica los datos públicos del trabajo, no un modelo EndoNeRF entrenado por nosotros. La muestra descargada tiene dos clips; el artículo estudia 6 casos.</p>
+
+<p class="paper-note"><a href="https://arxiv.org/abs/2206.15255" target="_blank" rel="noopener">Wang, Long, Fan and Dou · Neural Rendering for Stereo 3D Reconstruction of Deformable Tissues in Robotic Surgery · MICCAI, 2022</a></p>
+
+| Clip | Pares estéreo | Resolución por cámara | ZIP local |
+| --- | --- | --- | --- |
+| cutting_tissues_twice | 156 | 640 × 512 | 133.62 MiB |
+| pulling_soft_tissues | 63 | 640 × 512 | 51.97 MiB |
+| Total | 219 | 640 × 512 | 185.59 MiB |
+
+<details class="reading-fold"><summary>1 · Qué contiene y en qué formato</summary>
+
+| Dato de referencia | Archivo / formato | Dimensiones y unidades |
+| --- | --- | --- |
+| RGB izquierdo y derecho | images/*.png · images_right/*.png | 640 × 512 × 3; uint8; 219 imágenes por cámara |
+| Profundidad estimada | depth/*.png | 640 × 512; mezcla uint8/uint16; STTR-Light; unidad física no verificada |
+| Máscaras de instrumentos | masks/*.png · gt_masks/*.png | 640 × 512; binario uint8; blanco=instrumento |
+| Parámetros LLFF | poses_bounds.npy · float64 | N × 17: matriz 3 × 5 con pose/H/W/focal y 2 límites near/far |
+| Vídeo auxiliar | pulling_soft_tissues/masks/left_video.mp4 | Un vídeo; no es una máscara adicional |
+
+<p>Cutting combina 146 mapas uint8 y 10 uint16; Pulling, 39 y 24. El tipo de entero no define otra unidad: se preservan los valores originales. Las dos carpetas de máscaras no son intercambiables. Las poses publicadas son identidad y no se usan como GT de trayectoria.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>2 · Estructura de archivos</summary>
+
+<pre translate="no"><code>EndoNeRF/
+  datasets/cutting_tissues_twice.zip
+    cutting_tissues_twice/
+      images/*.png
+      images_right/*.png
+      depth/*.png
+      masks/*.png
+      gt_masks/*.png
+      poses_bounds.npy
+  datasets/pulling_soft_tissues.zip
+    pulling_soft_tissues/
+      images/*.png
+      images_right/*.png
+      depth/*.png
+      masks/*.png
+      masks/left_video.mp4
+      gt_masks/*.png
+      poses_bounds.npy</code></pre>
+
+
+</details>
+
+<details class="reading-fold"><summary>3 · Copia local y split utilizado</summary>
+
+| Uso | Clip | Frames, extremos incluidos | Cantidad |
+| --- | --- | --- | --- |
+| TRAIN | Cutting | 0–95 | 96 |
+| Separación sin uso | Cutting | 96–111 | 16 |
+| VAL | Cutting | 112–155 | 44 |
+| TEST reservado | Pulling | 0–62 | 63 |
+
+<p>Este split es nuestro, no una partición oficial de EndoNeRF. Los índices empiezan en 0 y ninguna ventana cruza las particiones. EN_VN18 completó esta dirección Cutting → Pulling; la dirección inversa no se ha ejecutado.</p>
+
+<p>TRAIN dispone de 96 frames y usa ventanas N=4/8/16. En VAL hay 44 frames disponibles, pero se puntúan tres anclas (112/130/148) con N=1/4/8. TEST usa 16 ventanas N=1/4/8/16/50; una selección de 50 vistas recorre los 63 frames, sin inferir los frames omitidos.</p>
+
+<p>Los dos ZIP suman 194606314 bytes (185.59 MiB). Su contenido sin comprimir suma 196943748 bytes y 1098 archivos. No se mantiene una segunda copia extraída de los originales. Nuestro modelo recibe solo RGB izquierdo; el lado derecho no se inyecta al encoder.</p>
+
+
+</details>
+
+<details class="reading-fold"><summary>4 · Qué métricas permiten estas referencias</summary>
+
+| Soporte | Métricas / alcance |
+| --- | --- |
+| Profundidad estéreo estimada | AbsRel, δ1, RMSE relativo |
+| Puntos locales derivados | XYZ medio/p95 normalizado y error local de P |
+| Coherencia entre salidas | Discrepancia D/P; no exactitud anatómica independiente |
+| Referencias ausentes | Sin ATE/RPE GT ni CD/NC contra una superficie 3D medida independiente |
+
+<p>No son métricas que vengan en los PNG: se calculan contra la profundidad estéreo, con máscaras fijas. Se separan resultados sin ajuste y con una escala compartida; no se presentan como errores certificados en cm. PSNR/SSIM del trabajo EndoNeRF requieren un protocolo de renderizado, que no aporta por sí sola nuestra inferencia geométrica.</p>
+
+
+</details>
+
+
+</details>
+
+<p><a href="contenido/datasets/catalogue.json">Inventario de paquetes y referencias</a></p>
+
+</details>
+
 ## Experimentos {#experimentos}
 
 Todos los ensayos realizados se reúnen aquí. Cada ficha conserva la idea, el método, los resultados y la conclusión. Un resultado mixto o descriptivo se identifica como tal, sin forzar una confirmación causal.

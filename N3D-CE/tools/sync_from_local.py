@@ -148,6 +148,7 @@ def main():
             with (src/'tablas'/name).open(encoding='utf-8-sig',newline='') as f:
                 if any(r['experimento'] not in {'E10-B','E11-B','E07-B','E05-B'} for r in csv.DictReader(f)):raise RuntimeError('Only four summary tables are approved')
         if (src/'tablas'/name).exists():copy(src/'tablas'/name,dst/'tablas'/name)
+    copy(src/'contenido/datasets/catalogue.json',dst/'contenido/datasets/catalogue.json')
     copy(src/'contenido/endonerf_v1/protocolo.json',dst/'contenido/endonerf_v1/protocolo.json')
     copy(src/'contenido/endonerf_v1/resultados_vn18.json',dst/'contenido/endonerf_v1/resultados_vn18.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')
