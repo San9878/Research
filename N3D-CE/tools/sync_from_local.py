@@ -151,6 +151,7 @@ def main():
     copy(src/'contenido/datasets/catalogue.json',dst/'contenido/datasets/catalogue.json')
     copy(src/'contenido/endonerf_v1/protocolo.json',dst/'contenido/endonerf_v1/protocolo.json')
     copy(src/'contenido/endonerf_v1/resultados_vn18.json',dst/'contenido/endonerf_v1/resultados_vn18.json')
+    copy(src/'contenido/endonerf_v1/resultados_comparados.json',dst/'contenido/endonerf_v1/resultados_comparados.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')
     copy(src/'contenido/vggt_reproduction_r1/summary.json',dst/'contenido/vggt_reproduction_r1/summary.json')
     # VGGT_R1_REVIEW_20261123_PUBLIC_ASSETS
