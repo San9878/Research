@@ -1,0 +1,26 @@
+{
+  "key": "54b5cdf5e34891924db78034",
+  "points": 5644800,
+  "position_bytes": 4,
+  "bbox": [
+    [
+      -0.0102165462449193,
+      -0.010680933482944965,
+      0.00892599392682314
+    ],
+    [
+      0.009927566163241863,
+      0.010546175763010979,
+      0.07713479548692703
+    ]
+  ],
+  "package_bytes": 51758066,
+  "package_sha256": "6e2de668b54bb5d895f9052f3c2926c015541a51701792057c517dcc921ee22f",
+  "container": "binary-chunks-v1",
+  "path": "clouds/54b5cdf5e34891924db78034.bin",
+  "all_vertices_preserved": true,
+  "lossless_compression_roundtrip": true,
+  "raw_payload_sha256": "fb02f5b26bb21482d6f4889f9e14c411a96fe039b059011ff667abddfb58022c",
+  "codec": "xor-byteplanes-v1",
+  "source_js_package_sha256": null
+}

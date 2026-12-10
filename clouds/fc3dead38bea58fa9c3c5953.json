@@ -1,0 +1,26 @@
+{
+  "key": "fc3dead38bea58fa9c3c5953",
+  "points": 4468800,
+  "position_bytes": 4,
+  "bbox": [
+    [
+      -0.05832604318857193,
+      -0.061642613261938095,
+      0.05001824349164963
+    ],
+    [
+      0.07057390362024307,
+      0.05120139569044113,
+      0.1558038741350174
+    ]
+  ],
+  "package_bytes": 45937058,
+  "package_sha256": "95f22889a2016700479f7c2ce7365daa0fe3196582bac4c341cb7994a6ef84b4",
+  "container": "binary-chunks-v1",
+  "path": "clouds/fc3dead38bea58fa9c3c5953.bin",
+  "all_vertices_preserved": true,
+  "lossless_compression_roundtrip": true,
+  "raw_payload_sha256": "87451a4cb438376c0589a925a5d87003c8f76eb4f50ddd444f9d7f66cd963bae",
+  "codec": "xor-byteplanes-v1",
+  "source_js_package_sha256": null
+}
