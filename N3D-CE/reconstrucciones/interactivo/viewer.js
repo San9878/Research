@@ -38,7 +38,7 @@ class Viewer{
   if(this.caseCatalog)return this.caseCatalog;
   const groups=new Map([...BookCloudRankings.groups].map(([id,g])=>[id,{...g,rows:g.rows.filter(r=>registry.has(r.id))}]));
   for(const c of registry.values())if(!BookCloudRankings.rows.has(c.id)){
-   const id='local:'+c.family;if(!groups.has(id))groups.set(id,{id,case:id,label:'Archivo local · '+c.case,local:true,rows:[]});
+   const id='local:'+c.family;if(!groups.has(id))groups.set(id,{id,case:c.case_id||id,dataset:c.dataset,label:c.protocol_label||('Archivo local · '+c.case),local:true,rows:[]});
    groups.get(id).rows.push({id:c.id,label:c.label,family:cloudFamily(c),score:null});
   }
   this.caseCatalog=groups;return groups;
@@ -50,7 +50,7 @@ class Viewer{
   $('cloud-case').value=mixed?'mixed':active?.case||cases[0];
   $('cloud-protocol').innerHTML=mixed?'<option value="mixed">'+escapeHTML('Elegir un caso para ordenar los modelos')+'</option>':groups.filter(g=>g.case===$('cloud-case').value).map(g=>'<option value="'+escapeHTML(g.id)+'">'+escapeHTML(g.label)+'</option>').join('');
   $('cloud-protocol').disabled=mixed;$('cloud-protocol').value=this.context;
-  $('cloud-dataset').value=(active?.case||'').startsWith('trans')?'C3VD':(active?.case||'').startsWith('d')?'SCARED':'';
+  $('cloud-dataset').value=active?.dataset||((active?.case||'').startsWith('trans')?'C3VD':(active?.case||'').startsWith('d')?'SCARED':'');
   const note=$('cloud-case-info');note.textContent=mixed?'Selección recibida con casos o protocolos diferentes. Se conservan los paneles solicitados, sin un ranking conjunto. Elige un set para una comparación homogénea.':active?.local?active.label+' · Sin índice: métricas no homologadas en este catálogo.':active?BookCloudRankings.support(active)+' · '+ 'Referencia: '+active.reference.label+' = 50/100.':'';
   const ranking=$('cloud-ranking-table');ranking.innerHTML=active&&!active.local?BookCloudRankings.table(active,$('cloud-model').value):'';
  }
@@ -117,7 +117,7 @@ class Viewer{
   this.createSlots(good.length);$('panel-count').value=String(good.length);
   good.forEach((id,i)=>{this.slots[i].id=id;this.slots[i].select.innerHTML=this.options(id);this.describe(this.slots[i])});this.comparisonNotice();
  }
- comparisonNotice(){const rows=this.slots.map(s=>registry.get(s.id)).filter(Boolean),target=$('comparison-protocol');if(!target)return;const same=rows.length>0&&rows.every(r=>{const a=BookCloudRankings.rows.get(r.id),b=BookCloudRankings.rows.get(rows[0].id);return a&&b&&a.group===b.group&&JSON.stringify(r.frames||[])===JSON.stringify(rows[0].frames||[])});target.textContent=(same?'Mismo caso y selección de frames en el catálogo. ':'Casos o selecciones diferentes: inspección visual, no comparación emparejada. ')+'RGB original; tamaño de punto y orientación comunes si sincronizas. Sin nuevo filtrado ni ICP. Las escalas GT usadas para visualizar deben leerse en la ficha de cada nube.';}
+ comparisonNotice(){const rows=this.slots.map(s=>registry.get(s.id)).filter(Boolean),target=$('comparison-protocol');if(!target)return;const same=rows.length>0&&rows.every(r=>{const a=BookCloudRankings.rows.get(r.id),b=BookCloudRankings.rows.get(rows[0].id);return ((a&&b&&a.group===b.group)||(r.comparison_key&&r.comparison_key===rows[0].comparison_key))&&JSON.stringify(r.frames||[])===JSON.stringify(rows[0].frames||[])});target.textContent=(same?'Mismo caso y selección de frames en el catálogo. ':'Casos o selecciones diferentes: inspección visual, no comparación emparejada. ')+'RGB original; tamaño de punto y orientación comunes si sincronizas. Sin nuevo filtrado ni ICP. Las escalas GT usadas para visualizar deben leerse en la ficha de cada nube.';}
  bind(){
   $('panel-count').onchange=()=>{this.createSlots(Number($('panel-count').value));this.comparisonNotice()};
   $('cloud-case').onchange=()=>{const caseId=$('cloud-case').value;if(caseId==='mixed')return;const g=[...this.catalog().values()].find(g=>g.case===caseId&&this.members(g.id).length);if(g)this.selectContext(g.id)};

@@ -6,6 +6,9 @@ from lineage_guard import verify_root
 from ranking_guard import verify_ranking
 
 IDS=['c3vd-v9', 'c3vd-vn19-a', 'c3vd-vn19-b', 'c3vd-vn18', 'c3vd-zero', 'scared8-vn18', 'scared8-v9', 'scared8-vn19-a', 'scared9-vn18', 'scared9-v9', 'scared9-vn19-a', 'c3vd-scared-vn18', 'scared8-scared-v9', 'scared9-scared-v9', 'c3vd-scared-v9', 'vggt-c3vd-r1-final-trans4', 'vggt-c3vd-r1-best-trans4', 'vggt-c3vd-r1-final-trans1a', 'vggt-c3vd-r1-best-trans1a', 'vggt-scared8-zs-n4', 'vggt-scared8-best-n4', 'ttt-scared8-vn18-n4']
+def is_reviewed_public_cloud(r):
+    return not r.get('local_only') and (r.get('public_base_comparison') or r.get('public_matrix_comparison'))
+
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def dump(p,obj):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 def sha(p):
@@ -18,7 +21,7 @@ def copy(src,dst):
     if dst.exists() and src.stat().st_size==dst.stat().st_size and sha(src)==sha(dst):return
     shutil.copyfile(src,dst)
 def clean(obj):
-    if isinstance(obj,dict):return {k:clean(v) for k,v in obj.items() if k not in ['source','sources','colors','source_sha256_expected']}
+    if isinstance(obj,dict):return {k:clean(v) for k,v in obj.items() if k not in ['source','sources','colors','source_sha256_expected','local_path','local_package','local_only']}
     if isinstance(obj,list):return [clean(v) for v in obj]
     return obj
 def same_tables(a,b):
@@ -33,6 +36,8 @@ def main():
     verify_ranking(src)
     dst.mkdir(exist_ok=True)
     q=(src/'Bitacora.qmd').read_text(encoding='utf8');original=q
+    # EndoNeRF geometry and images are private by the user's explicit instruction.
+    q=re.sub(r'<div data-matrix-local-only="true">.*?</div>','',q,flags=re.S)
     # These two records are lightweight diagnostic data, not the original archives.
     refs={
       'antiguos%20informes/trabajo_C/study_vn19_priority_review_20261113/checkpoint_inventory.json':'tablas/diagnosticos/checkpoint_inventory.json',
@@ -49,7 +54,7 @@ def main():
     if re.search(r'\]\(antiguos(?:%20| )informes',q):raise RuntimeError('An unpublished archive link needs an explicit public replacement')
     q=q.replace('[Catálogo activo de documentos]','[Contenido de la edición web]')
     q=q.replace('Los originales y ediciones anteriores siguen conservados; no se han borrado resultados ni modificado entrenamientos.','Los originales y ediciones anteriores se conservan en el archivo local. Esta edición web comparte la documentación, las tablas y una selección de reconstrucciones completas.')
-    published=set(IDS)|{r['id'] for r in read(src/'reconstrucciones/interactivo/clouds.json')['clouds'] if r.get('public_base_comparison')}
+    published=set(IDS)|{r['id'] for r in read(src/'reconstrucciones/interactivo/clouds.json')['clouds'] if is_reviewed_public_cloud(r)}
     def action(m):
         tag=m[0];ids=re.search(r'data-clouds="([^"]+)"',tag)[1].split(',');kept=[i for i in ids if i in published]
         if not kept:return ''
@@ -86,7 +91,7 @@ def main():
     (app/'viewer.js').write_text(viewer,encoding='utf8')
     manifest=read(src/'reconstrucciones/interactivo/clouds.json');byid={x['id']:x for x in manifest['clouds']}
     clouds=[];packages={}
-    selected_ids=IDS+[r['id'] for r in manifest['clouds'] if r.get('public_base_comparison') and r['id'] not in IDS]
+    selected_ids=IDS+[r['id'] for r in manifest['clouds'] if is_reviewed_public_cloud(r) and r['id'] not in IDS]
     for id in selected_ids:
         r=byid[id]
         if not r.get('available') or not r.get('all_source_pixels'):raise RuntimeError('Primary cloud is incomplete: '+id)
@@ -150,6 +155,10 @@ def main():
         if (src/'tablas'/name).exists():copy(src/'tablas'/name,dst/'tablas'/name)
     copy(src/'contenido/datasets/catalogue.json',dst/'contenido/datasets/catalogue.json')
     copy(src/'contenido/endonerf_v1/protocolo.json',dst/'contenido/endonerf_v1/protocolo.json')
+    matrix=src/'contenido/matriz_transferencia_v1'
+    if matrix.exists():
+        for file in matrix.rglob('*'):
+            if file.is_file():copy(file,dst/'contenido/matriz_transferencia_v1'/file.relative_to(matrix))
     copy(src/'contenido/endonerf_v1/resultados_vn18.json',dst/'contenido/endonerf_v1/resultados_vn18.json')
     copy(src/'contenido/endonerf_v1/resultados_comparados.json',dst/'contenido/endonerf_v1/resultados_comparados.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')

@@ -1,0 +1,26 @@
+{
+  "key": "cada4d3d4403909b0dc6e120",
+  "points": 5644800,
+  "position_bytes": 4,
+  "bbox": [
+    [
+      -0.017069708555936813,
+      -0.021188855171203613,
+      0.008768362924456596
+    ],
+    [
+      0.025792215019464493,
+      0.019146064296364784,
+      0.04058268293738365
+    ]
+  ],
+  "package_bytes": 52459693,
+  "package_sha256": "31f875450cc8b336cb003aa147627a7545bc7dd2b2a20cea8753fcbe8ca34f72",
+  "container": "binary-chunks-v1",
+  "path": "clouds/cada4d3d4403909b0dc6e120.bin",
+  "all_vertices_preserved": true,
+  "lossless_compression_roundtrip": true,
+  "raw_payload_sha256": "e0972ab3c27bec975c3c2c81eb98533c0cc7ed0913c29d757ce2d83166c08a54",
+  "codec": "xor-byteplanes-v1",
+  "source_js_package_sha256": null
+}

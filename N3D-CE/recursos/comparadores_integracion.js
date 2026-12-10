@@ -4,10 +4,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  function release(){if(!active)return;active.frame.contentWindow?.postMessage({type:'bitacora-release'},'*');active.frame.src='about:blank';active.frame.remove();active=null;}
  function send(){if(!active?.ready||active.sent===active.request)return;active.sent=active.request;if(active.request.ids.length)active.frame.contentWindow.postMessage(active.request,'*');}
  function show(ids,tab,scope='',load=tab==='clouds'){
+  if(location.protocol==='file:'&&tab==='clouds'&&ids.some(id=>id.startsWith('matrix-pulling_soft_tissues-'))){window.open('http://127.0.0.1:8791/reconstrucciones/interactivo/comparador.html?tab=clouds&models='+encodeURIComponent(ids.join(','))+'&scope='+encodeURIComponent(scope)+'&lang='+(window.BookI18n?.language()||'es'),'_blank','noopener');return;}
   release();const frame=document.createElement('iframe');frame.title='Nubes, trayectorias y métricas comparadas';frame.className='book-comparator-frame';frame.allow='fullscreen';
   const request={type:'bitacora-open-'+(tab==='metrics'?'metrics':tab==='trajectories'?'trajectories':'clouds'),ids,scope,load:load&&tab==='clouds'};
   active={frame,request,ready:false};
-  const query='?v=endo-results-v2&embed=1&tab='+tab+(ids.length?'&models='+encodeURIComponent(ids.join(',')):'')+'&scope='+encodeURIComponent(scope)+'&lang='+(window.BookI18n?.language()||'es');
+  const query='?v=matrix-n50-v1&embed=1&tab='+tab+(ids.length?'&models='+encodeURIComponent(ids.join(',')):'')+'&scope='+encodeURIComponent(scope)+'&lang='+(window.BookI18n?.language()||'es');
   frame.src='reconstrucciones/interactivo/comparador.html'+query;
   frame.addEventListener('load',()=>{if(active?.frame===frame){active.ready=true;send();}});mount.append(frame);
   document.getElementById('book-dialog-title').textContent=tab==='metrics'?'Métricas · selección dinámica':'Nubes y trayectorias · selección dinámica';

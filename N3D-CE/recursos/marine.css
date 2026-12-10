@@ -280,3 +280,10 @@ input[type=range], input[type=checkbox] { accent-color: #245b87; }
 #links-consulta .reference-sections .link-meta{margin:.6rem 0 0}
 #links-consulta .card-status{float:none;margin:0 0 .6rem}
 @media(max-width:600px){#links-consulta .reference-group{margin:.7rem 0}#links-consulta .reference-grid{padding:.7rem;gap:.7rem}}
+
+/* Matched cross-dataset evidence; tables stay inside their disclosure. */
+#ttt-transfer-matrix .table-wrap{max-width:100%;overflow:auto}
+#ttt-transfer-matrix table{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.82rem}
+#ttt-transfer-matrix figure{margin:1rem 0}
+#ttt-transfer-matrix figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line)}
+#ttt-transfer-matrix button{margin:.3rem .4rem .3rem 0}

@@ -27,7 +27,11 @@ def verify_data(data,metrics,clouds):
             if m.get('cloud_id')!=row['id'] and m['id']!=row['id']:raise ValueError('Ranking uses another cloud metric')
             if len(c['frames'])!=group['views']:raise ValueError('Ranking view count mismatch')
             if c.get('gt_reference_views') is not None and c['gt_reference_views']!=group['GT']:raise ValueError('Ranking GT support mismatch')
-    if len(seen)!=46:raise ValueError('Expected 46 verified ranking inputs')
+    matrix=[g for g in data['groups'] if g.get('source_protocol')=='cross_dataset_ttt_v1']
+    if matrix and (len(matrix)!=8 or any(len(g['rows'])!=11 for g in matrix)):
+        raise ValueError('Incomplete cross-dataset ranking groups')
+    expected=46+(88 if matrix else 0)
+    if len(seen)!=expected:raise ValueError('Unexpected verified ranking input count')
     return {'ranked_clouds':len(seen),'groups':len(data['groups']),'metrics_match_saved_values':True}
 
 def verify_ranking(root):

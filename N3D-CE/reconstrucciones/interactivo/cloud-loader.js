@@ -34,7 +34,8 @@
     return validate(meta, JSON.parse(text.slice(prefix.length, -2)));
   }
   async function fetchPackage(meta, signal, progress) {
-    const response = await fetch(meta.path, { signal, cache: 'default' });
+    const url = root.location?.hostname === '127.0.0.1' && meta.local_path ? meta.local_path : meta.path;
+    const response = await fetch(url, { signal, cache: 'default' });
     if (!response.ok) throw Error('No se pudo descargar la nube (HTTP ' + response.status + '). Reintenta o abre el visor en otra pestaña.');
     const encoded = response.headers.get('content-encoding');
     const total = encoded && encoded !== 'identity' ? (meta.package_bytes || 0) :
