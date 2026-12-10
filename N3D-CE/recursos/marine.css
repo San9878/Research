@@ -262,3 +262,21 @@ input[type=range], input[type=checkbox] { accent-color: #245b87; }
   .marine-ready #quarto-document-content { max-width: none; padding: 0; }
   .research-cover, details, .executive-summary { background: white; box-shadow: none; }
 }
+
+/* Reference directory: scoped cards, same marine palette as the notebook. */
+#links-consulta>.reference-intro{margin:1rem;color:var(--muted);font-size:.9rem}
+#links-consulta .reference-group{margin:1rem;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#links-consulta .reference-group>summary{background:var(--soft);padding:.8rem 1rem;font-weight:650;color:var(--navy);cursor:pointer}
+#links-consulta .reference-count{font-size:.75rem;font-weight:500;margin-left:.5rem;color:var(--muted)}
+#links-consulta .reference-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem;padding:1rem}
+#links-consulta .research-link-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;margin:0;padding:1.1rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#links-consulta .research-link-card h4{margin:0 0 .6rem;font-size:1rem;font-weight:650;line-height:1.5;color:var(--navy)}
+#links-consulta .research-link-card p{margin:0 0 .8rem;font-size:.85rem;line-height:1.65;color:var(--muted)}
+#links-consulta .bibliography-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto}
+#links-consulta .bibliography-links a{border:1px solid var(--line);border-radius:5px;padding:.3rem .6rem;background:var(--paper);font-size:.8rem;text-decoration:none;line-height:1.5}
+#links-consulta .bibliography-links a:hover,#links-consulta .bibliography-links a:focus-visible{background:var(--navy);color:var(--surface)}
+#links-consulta .reference-sections{width:100%;margin-top:.9rem;border-top:1px solid var(--line);padding-top:.6rem}
+#links-consulta .reference-sections>summary{font-size:.8rem;cursor:pointer;color:var(--accent)}
+#links-consulta .reference-sections .link-meta{margin:.6rem 0 0}
+#links-consulta .card-status{float:none;margin:0 0 .6rem}
+@media(max-width:600px){#links-consulta .reference-group{margin:.7rem 0}#links-consulta .reference-grid{padding:.7rem;gap:.7rem}}
