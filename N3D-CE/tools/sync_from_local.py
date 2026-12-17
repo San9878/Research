@@ -7,7 +7,7 @@ from ranking_guard import verify_ranking
 
 IDS=['c3vd-v9', 'c3vd-vn19-a', 'c3vd-vn19-b', 'c3vd-vn18', 'c3vd-zero', 'scared8-vn18', 'scared8-v9', 'scared8-vn19-a', 'scared9-vn18', 'scared9-v9', 'scared9-vn19-a', 'c3vd-scared-vn18', 'scared8-scared-v9', 'scared9-scared-v9', 'c3vd-scared-v9', 'vggt-c3vd-r1-final-trans4', 'vggt-c3vd-r1-best-trans4', 'vggt-c3vd-r1-final-trans1a', 'vggt-c3vd-r1-best-trans1a', 'vggt-scared8-zs-n4', 'vggt-scared8-best-n4', 'ttt-scared8-vn18-n4']
 def is_reviewed_public_cloud(r):
-    return not r.get('local_only') and (r.get('public_base_comparison') or r.get('public_matrix_comparison'))
+    return not r.get('local_only') and (r.get('public_base_comparison') or r.get('public_matrix_comparison') or r.get('public_baseline_completion'))
 
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def dump(p,obj):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')),encoding='utf8')
@@ -81,7 +81,7 @@ def main():
     for img in (src/'imagenes').glob('*'):
         if img.is_file():copy(img,dst/'imagenes'/img.name)
     app=dst/'reconstrucciones/interactivo';app.mkdir(parents=True,exist_ok=True)
-    for name in ['comparador.html','app.css','viewer.js','metric-viewer.js','cloud-loader.js','case-rankings.js','rankings.json']:copy(src/'reconstrucciones/interactivo'/name,app/name)
+    for name in ['comparador.html','app.css','viewer.js','metric-viewer.js','cloud-loader.js','case-rankings.js','rankings.json','reference-controls.js']:copy(src/'reconstrucciones/interactivo'/name,app/name)
     # A network download of a full cloud may take longer than a local disk read.
     viewer=(app/'viewer.js').read_text(encoding='utf8')
     viewer=viewer.replace('}},120000);','}},600000);').replace(')),120000);',')),600000);')
@@ -161,6 +161,8 @@ def main():
             if file.is_file():copy(file,dst/'contenido/matriz_transferencia_v1'/file.relative_to(matrix))
     copy(src/'contenido/endonerf_v1/resultados_vn18.json',dst/'contenido/endonerf_v1/resultados_vn18.json')
     copy(src/'contenido/endonerf_v1/resultados_comparados.json',dst/'contenido/endonerf_v1/resultados_comparados.json')
+    completion=src/'contenido/endo_comparison_v2/resultados.json'
+    if completion.exists():copy(completion,dst/'contenido/endo_comparison_v2/resultados.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')
     copy(src/'contenido/vggt_reproduction_r1/summary.json',dst/'contenido/vggt_reproduction_r1/summary.json')
     # VGGT_R1_REVIEW_20261123_PUBLIC_ASSETS

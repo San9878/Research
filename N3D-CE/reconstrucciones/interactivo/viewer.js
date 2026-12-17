@@ -63,9 +63,9 @@ class Viewer{
   const q=$('cloud-filter').value.toLowerCase(),ids=this.context==='mixed'?[...this.mixedGroups]:[this.context];
   return '<option value="">'+escapeHTML('Seleccionar modelo…')+'</option>'+ids.map(id=>{
    const group=this.catalog().get(id);if(!group)return '';
-   let list=this.members(id).filter(r=>{const c=registry.get(r.id);return r.id===selected||((!window.BookCompareUI?.currentOnly()||BookCompareUI.isCurrent(c))&&(!q||(r.label+' '+c.case+' '+c.id+' '+(window.BookI18n?.text(r.label)||'')).toLowerCase().includes(q)))});
+   let list=this.members(id).filter(r=>{const c=registry.get(r.id);return r.id===selected||((!window.BookCompareUI?.currentOnly()||BookCompareUI.isCurrent(c))&&(!q||BookCompareUI.isBaseline(c)||BookCompareUI.matches(c,q)))});
    const options=list.map(r=>'<option value="'+escapeHTML(r.id)+'"'+(r.id===selected?' selected':'')+'>'+escapeHTML((this.context==='mixed'?(BookCloudRankings.data.cases[group.case]||group.label)+' · ':'')+(r.score===null?r.label+' · sin índice':r.rank+'. '+r.label+' · '+BookCloudRankings.format(r.score)+'/100'))+'</option>').join('');
-   return options?'<optgroup label="'+escapeHTML(group.label)+'">'+options+'</optgroup>':'';
+   const refs=list.filter(r=>BookCompareUI.isBaseline(registry.get(r.id))),others=list.filter(r=>!BookCompareUI.isBaseline(registry.get(r.id)));const item=r=>'<option value="'+escapeHTML(r.id)+'"'+(r.id===selected?' selected':'')+'>'+escapeHTML((this.context==='mixed'?(BookCloudRankings.data.cases[group.case]||group.label)+' · ':'')+(r.score===null?r.label:r.rank+'. '+r.label+' · '+BookCloudRankings.format(r.score)+'/100'))+'</option>';return (refs.length?'<optgroup label="Zero-shot · referencia oficial">'+refs.map(item).join('')+'</optgroup>':'')+(others.length?'<optgroup label="'+escapeHTML(group.label)+'">'+others.map(item).join('')+'</optgroup>':'');
   }).join('');
  }
 

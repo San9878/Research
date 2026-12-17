@@ -4,7 +4,10 @@
  const $=id=>document.getElementById(id),t=s=>window.BookI18n?.text(s)||s,clouds=new Map(CLOUD_REGISTRY.clouds.map(r=>[r.id,r])),metrics=new Map(METRIC_REGISTRY.entries.map(r=>[r.id,r]));
  let popup=null,observer,scheduled=false,tipBox;
  const definitions={AbsRel:'Error relativo medio de profundidad; menor es mejor.','δ1':'Porcentaje de píxeles con razón de profundidad menor que 1,25; mayor es mejor.',XYZ:'Distancia 3D a la referencia; consulta si es GT medido o profundidad estimada y qué ruta se evalúa.',p95:'Percentil 95 del error: describe la cola, no el promedio.',CD:'Distancia entre superficies. Comprueba escala y si se utilizó ICP.',NC:'Consistencia de normales de superficie; mayor es mejor.',ATE:'Error global de centros de cámara tras el alineamiento declarado.',RPEr:'Error de rotación del movimiento relativo entre vistas.',RPEt:'Error de traslación del movimiento relativo entre vistas.'};
- function current(r){if(clouds.has(r.id))return true;return /^(c3vd-(zero|v9|vn19-[ab])$|scared[89]-(zero-new|vn18|scared-v9)$|vggt-c3vd-r1-|vggt-scared-review-context-(validation|reserved)-N50-|c3vd-paired-r1-v9-|endo-ttt-|matrix-)/.test(r.id)}
+ function isBaseline(r){return r?.kind!=='paper'&&(r?.model==='official_reference'||/(^|[-_])(?:zs|zero)(?=[-_]|$)|zero[\s_-]?shot/i.test([r?.id,r?.label,r?.model].filter(Boolean).join(' ')))}
+ function searchText(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+ function matches(r,q){const source=typeof r==='string'?r:[r?.id,r?.label,r?.case,r?.group,r?.context,r?.model,window.BookI18n?.text(r?.label||'')].filter(Boolean).join(' ');return searchText(source+(isBaseline(r)?' zero shot zeroshot zs official oficial oficiales preentrenado':'' )).includes(searchText(q))}
+ function current(r){if(clouds.has(r.id))return true;return /^(c3vd-(zero|v9|vn19-[ab])$|scared[89]-(zero-new|vn18|scared-v9)$|vggt-c3vd-r1-|vggt-scared-review-context-(validation|reserved)-N50-|c3vd-paired-r1-v9-|endo-ttt-|endo-vggt-|matrix-)/.test(r.id)}
  function description(id){
   const scoreDescription=window.BookCloudRankings?.description(id);if(scoreDescription)return scoreDescription;
   const r=clouds.get(id)||metrics.get(id)||(window.TRAJECTORY_REGISTRY?.trajectories||[]).find(r=>r.id===id);if(!r)return '';
@@ -27,7 +30,7 @@
    const box=button.getBoundingClientRect(),width=Math.min(650,innerWidth-24);popup.style.width=width+'px';popup.style.left=Math.max(12,Math.min(box.left,innerWidth-width-12))+'px';popup.style.top=Math.max(12,Math.min(box.bottom+6,innerHeight-430))+'px';button.setAttribute('aria-expanded','true');
    const input=popup.querySelector('input'),list=popup.querySelector('.choice-options');
    function render(){list.replaceChildren();const q=input.value.toLowerCase();
-    for(const option of select.options){if(!option.value||q&&!(option.textContent+' '+description(option.value)+' '+t(description(option.value))).toLowerCase().includes(q))continue;
+    for(const option of select.options){if(!option.value||q&&!matches({id:option.value,label:option.textContent,context:description(option.value)},q))continue;
      const row=document.createElement('button');row.type='button';row.setAttribute('role','option');row.setAttribute('aria-selected',option.selected?'true':'false');row.dataset.value=option.value;const label=document.createElement('strong');label.textContent=option.textContent;const help=document.createElement('small');help.textContent=t(description(option.value)||option.parentElement?.label||'');row.append(label,help);
      row.onpointerenter=e=>tip(description(option.value),e.clientX,e.clientY);row.onpointerleave=hideTip;row.onfocus=()=>{const r=row.getBoundingClientRect();tip(description(option.value),r.right,r.top)};
      row.onclick=()=>{select.value=option.value;close();button.setAttribute('aria-expanded','false');select.dispatchEvent(new Event('change',{bubbles:true}));refreshButton();button.focus()};list.append(row);
@@ -78,6 +81,6 @@
   $('show-archive')?.addEventListener('change',()=>{const active=document.querySelector('.tabs [aria-selected="true"]')?.id.replace('tab-','')||'clouds';window.BookMetrics?.choose(BookMetrics.selected());$('cloud-filter')?.dispatchEvent(new Event('input'));activateTab(active);schedule()});
   window.addEventListener('book-language-change',refresh);
  }
- window.BookCompareUI={currentOnly:()=>!$('show-archive')?.checked,isCurrent:current,description,tip,hideTip,refresh:schedule};
+ window.BookCompareUI={isBaseline,matches,currentOnly:()=>!$('show-archive')?.checked,isCurrent:current,description,tip,hideTip,refresh:schedule};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

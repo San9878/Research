@@ -30,7 +30,10 @@ def verify_data(data,metrics,clouds):
     matrix=[g for g in data['groups'] if g.get('source_protocol')=='cross_dataset_ttt_v1']
     if matrix and (len(matrix)!=8 or any(len(g['rows'])!=11 for g in matrix)):
         raise ValueError('Incomplete cross-dataset ranking groups')
-    expected=46+(88 if matrix else 0)
+    recovered=data.get('baseline_completions',[])
+    if recovered and (len(recovered)!=4 or not set(recovered).issubset(seen)):
+        raise ValueError('Incomplete recovered baseline set')
+    expected=46+(88 if matrix else 0)+len(recovered)
     if len(seen)!=expected:raise ValueError('Unexpected verified ranking input count')
     return {'ranked_clouds':len(seen),'groups':len(data['groups']),'metrics_match_saved_values':True}
 
