@@ -167,6 +167,8 @@ def main():
         if file.exists():copy(file,dst/'contenido/endonerf_head_isolation_v1'/name)
     readout=src/'contenido/vggt_endo_readout_v1/resultados.json'
     if readout.exists():copy(readout,dst/'contenido/vggt_endo_readout_v1/resultados.json')
+    support=src/'contenido/vggt_endo_readout_v1/soporte.json'
+    if support.exists():copy(support,dst/'contenido/vggt_endo_readout_v1/soporte.json')
     completion=src/'contenido/endo_comparison_v2/resultados.json'
     if completion.exists():copy(completion,dst/'contenido/endo_comparison_v2/resultados.json')
     copy(src/'contenido/Research_document.pdf',dst/'contenido/Research_document.pdf')
