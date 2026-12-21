@@ -2407,5 +2407,12 @@
     "existing_OFFICIAL_and_EN_VN19A_fixed_span_summaries_reproduced": true,
     "training_predictions_and_checkpoint_selection_changed": false
   },
-  "review_SHA256": "ae438b1d9e007f35d5e5ffbbbf293dfd149e00f0d7331407c1a8ff2a379562af"
+  "review_SHA256": "ae438b1d9e007f35d5e5ffbbbf293dfd149e00f0d7331407c1a8ff2a379562af",
+  "metric_protocol": {
+    "depth_metrics": "One fitted depth scale per scored context; raw AbsRel retained separately.",
+    "primary_P": "Same depth-fitted scale; conditional on frozen predicted camera.",
+    "own_scale_P": "Positive weighted least-squares scalar; normalized mean error also reported.",
+    "Sim3_P": "Single oracle similarity on local coordinates; no ICP, no certified global GT.",
+    "geometry_units": "Normalized by reference depth median; dimensionless, not cm or mm."
+  }
 }
