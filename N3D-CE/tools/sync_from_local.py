@@ -52,6 +52,8 @@ def main():
         if not new.startswith('http') and new!='tablas/index.html':copy(src/unquote(old),dst/new)
         q=q.replace(old,new)
     if re.search(r'\]\(antiguos(?:%20| )informes',q):raise RuntimeError('An unpublished archive link needs an explicit public replacement')
+    # Publication approval: audit tables/text only; keep the diagnostic PNG local.
+    q=q.replace('<img src="imagenes/scared_rgb_pose_sync_v1.png" alt="RGB/pose offset and measured-anchor reprojection diagnostics" loading="lazy" style="max-width:100%;height:auto">','')
     q=q.replace('[Catálogo activo de documentos]','[Contenido de la edición web]')
     q=q.replace('Los originales y ediciones anteriores siguen conservados; no se han borrado resultados ni modificado entrenamientos.','Los originales y ediciones anteriores se conservan en el archivo local. Esta edición web comparte la documentación, las tablas y una selección de reconstrucciones completas.')
     published=set(IDS)|{r['id'] for r in read(src/'reconstrucciones/interactivo/clouds.json')['clouds'] if is_reviewed_public_cloud(r)}
@@ -79,6 +81,7 @@ def main():
     for name in ['recursos/usability.css','recursos/reading-tools.js','reconstrucciones/interactivo/compare-ui.js','reconstrucciones/interactivo/trajectory-viewer.js','reconstrucciones/interactivo/trajectories.js','reconstrucciones/interactivo/trajectories.json']:
         copy(src/name,dst/name)
     for img in (src/'imagenes').glob('*'):
+        if img.name=='scared_rgb_pose_sync_v1.png':continue
         if img.is_file():copy(img,dst/'imagenes'/img.name)
     app=dst/'reconstrucciones/interactivo';app.mkdir(parents=True,exist_ok=True)
     for name in ['comparador.html','app.css','viewer.js','metric-viewer.js','cloud-loader.js','case-rankings.js','rankings.json','reference-controls.js']:copy(src/'reconstrucciones/interactivo'/name,app/name)
@@ -153,6 +156,8 @@ def main():
             with (src/'tablas'/name).open(encoding='utf-8-sig',newline='') as f:
                 if any(r['experimento'] not in {'E10-B','E11-B','E07-B','E05-B'} for r in csv.DictReader(f)):raise RuntimeError('Only four summary tables are approved')
         if (src/'tablas'/name).exists():copy(src/'tablas'/name,dst/'tablas'/name)
+    # Completed SCARED RGB/pose synchronization audit: numerical evidence only.
+    copy(src/'tablas/scared_rgb_pose_sync_v1.json',dst/'tablas/scared_rgb_pose_sync_v1.json')
     copy(src/'contenido/datasets/catalogue.json',dst/'contenido/datasets/catalogue.json')
     copy(src/'contenido/endonerf_v1/protocolo.json',dst/'contenido/endonerf_v1/protocolo.json')
     matrix=src/'contenido/matriz_transferencia_v1'
