@@ -1,0 +1,390 @@
+{
+  "scope": "VGGT EndoNeRF depth-v2; held-out evaluation",
+  "reference": "STTR-Light estimated stereo depth, not certified anatomical GT",
+  "units": "reference-median-normalized XYZ; no certified physical units",
+  "N50_and_fixed_contexts_separate": true,
+  "summary": {
+    "VGGT_ZS": {
+      "whole_N50": {
+        "AbsRel": 0.22203372929623186,
+        "delta1": 0.5666133248410162,
+        "depth_RMSE_over_reference_median": 0.33014719777818385,
+        "XYZ_local_over_reference_median": 0.27804841239458844,
+        "XYZ_local_p95_over_reference_median": 0.6572962586618876
+      },
+      "raw_whole_N50": {
+        "AbsRel": 0.294015712786774,
+        "delta1": 0.4412401871567835,
+        "depth_RMSE_over_reference_median": 0.44835012703692473,
+        "XYZ_local_over_reference_median": 0.37971171790478686,
+        "XYZ_local_p95_over_reference_median": 0.8571847238844502
+      },
+      "fixed_contexts": {
+        "by_N": {
+          "1": {
+            "AbsRel": 0.1602621260204872,
+            "delta1": 0.680000060587805,
+            "depth_RMSE_over_reference_median": 0.22102580679751904,
+            "XYZ_local_over_reference_median": 0.19075256377570624,
+            "XYZ_local_p95_over_reference_median": 0.4538108316319834
+          },
+          "4": {
+            "AbsRel": 0.21311202893512216,
+            "delta1": 0.5587679657134791,
+            "depth_RMSE_over_reference_median": 0.3022533136365208,
+            "XYZ_local_over_reference_median": 0.25944849199695336,
+            "XYZ_local_p95_over_reference_median": 0.6216285759963726
+          },
+          "8": {
+            "AbsRel": 0.22550775423781566,
+            "delta1": 0.5386303499520356,
+            "depth_RMSE_over_reference_median": 0.3202493035838118,
+            "XYZ_local_over_reference_median": 0.27511355340655874,
+            "XYZ_local_p95_over_reference_median": 0.6536799421934484
+          },
+          "16": {
+            "AbsRel": 0.23676401869059904,
+            "delta1": 0.5315275296843235,
+            "depth_RMSE_over_reference_median": 0.3421802848220783,
+            "XYZ_local_over_reference_median": 0.2930118766035831,
+            "XYZ_local_p95_over_reference_median": 0.6950278317188635
+          },
+          "50": {
+            "AbsRel": 0.23175125372812153,
+            "delta1": 0.5447944037380897,
+            "depth_RMSE_over_reference_median": 0.3355189404717818,
+            "XYZ_local_over_reference_median": 0.28630050248618977,
+            "XYZ_local_p95_over_reference_median": 0.6831963869330636
+          }
+        },
+        "macro": {
+          "AbsRel": 0.2134794363224291,
+          "delta1": 0.5707440619351466,
+          "depth_RMSE_over_reference_median": 0.3042455298623424,
+          "XYZ_local_over_reference_median": 0.26092539765379824,
+          "XYZ_local_p95_over_reference_median": 0.6214687136947463
+        },
+        "contexts": 15,
+        "aggregation": "Equal weight per N, then equal weight across three fixed anchors. Whole N50 excluded."
+      },
+      "whole_favorable_percent_vs_own_ZS": {
+        "AbsRel": -0.0,
+        "delta1": 0.0,
+        "depth_RMSE_over_reference_median": -0.0,
+        "XYZ_local_over_reference_median": -0.0,
+        "XYZ_local_p95_over_reference_median": -0.0
+      },
+      "fixed_favorable_percent_vs_own_ZS": {
+        "AbsRel": -0.0,
+        "delta1": 0.0,
+        "depth_RMSE_over_reference_median": -0.0,
+        "XYZ_local_over_reference_median": -0.0,
+        "XYZ_local_p95_over_reference_median": -0.0
+      }
+    },
+    "EN_DEPTH_FINAL": {
+      "whole_N50": {
+        "AbsRel": 0.15736607906167926,
+        "delta1": 0.7836158278737567,
+        "depth_RMSE_over_reference_median": 0.1921510824279454,
+        "XYZ_local_over_reference_median": 0.162339780688898,
+        "XYZ_local_p95_over_reference_median": 0.41550993881808823
+      },
+      "raw_whole_N50": {
+        "AbsRel": 0.37962845245436455,
+        "delta1": 0.09737318079119298,
+        "depth_RMSE_over_reference_median": 0.4666834380447796,
+        "XYZ_local_over_reference_median": 0.45750934401661986,
+        "XYZ_local_p95_over_reference_median": 0.7769826837694244
+      },
+      "fixed_contexts": {
+        "by_N": {
+          "1": {
+            "AbsRel": 0.1252165733836477,
+            "delta1": 0.8313551826773781,
+            "depth_RMSE_over_reference_median": 0.15434009262490553,
+            "XYZ_local_over_reference_median": 0.12141444297416343,
+            "XYZ_local_p95_over_reference_median": 0.3504779876353474
+          },
+          "4": {
+            "AbsRel": 0.16508203871484706,
+            "delta1": 0.7612812219400586,
+            "depth_RMSE_over_reference_median": 0.19773984839683223,
+            "XYZ_local_over_reference_median": 0.15972333220546867,
+            "XYZ_local_p95_over_reference_median": 0.456884120231318
+          },
+          "8": {
+            "AbsRel": 0.17900433595575801,
+            "delta1": 0.7278329452600962,
+            "depth_RMSE_over_reference_median": 0.21500841640306986,
+            "XYZ_local_over_reference_median": 0.17324380182675547,
+            "XYZ_local_p95_over_reference_median": 0.4920503969352786
+          },
+          "16": {
+            "AbsRel": 0.1805231116213878,
+            "delta1": 0.7108113173716061,
+            "depth_RMSE_over_reference_median": 0.21590399523014644,
+            "XYZ_local_over_reference_median": 0.17851228135523897,
+            "XYZ_local_p95_over_reference_median": 0.4802685636939796
+          },
+          "50": {
+            "AbsRel": 0.18198115810166207,
+            "delta1": 0.7184911980921839,
+            "depth_RMSE_over_reference_median": 0.215367160308117,
+            "XYZ_local_over_reference_median": 0.1798697628789873,
+            "XYZ_local_p95_over_reference_median": 0.47805333244676623
+          }
+        },
+        "macro": {
+          "AbsRel": 0.1663614435554605,
+          "delta1": 0.7499543730682645,
+          "depth_RMSE_over_reference_median": 0.19967190259261422,
+          "XYZ_local_over_reference_median": 0.16255272424812278,
+          "XYZ_local_p95_over_reference_median": 0.45154688018853795
+        },
+        "contexts": 15,
+        "aggregation": "Equal weight per N, then equal weight across three fixed anchors. Whole N50 excluded."
+      },
+      "whole_favorable_percent_vs_own_ZS": {
+        "AbsRel": 29.12514708442096,
+        "delta1": 38.29816446579832,
+        "depth_RMSE_over_reference_median": 41.7983603310648,
+        "XYZ_local_over_reference_median": 41.61456298534234,
+        "XYZ_local_p95_over_reference_median": 36.78498343137138
+      },
+      "fixed_favorable_percent_vs_own_ZS": {
+        "AbsRel": 22.0714433102605,
+        "delta1": 31.399417547244056,
+        "depth_RMSE_over_reference_median": 34.37145890591822,
+        "XYZ_local_over_reference_median": 37.70145577633595,
+        "XYZ_local_p95_over_reference_median": 27.341977119973052
+      }
+    },
+    "EN_DEPTH_BEST": {
+      "whole_N50": {
+        "AbsRel": 0.155505975064142,
+        "delta1": 0.78799763665311,
+        "depth_RMSE_over_reference_median": 0.1902509094498025,
+        "XYZ_local_over_reference_median": 0.15870578403929042,
+        "XYZ_local_p95_over_reference_median": 0.4174185856272927
+      },
+      "raw_whole_N50": {
+        "AbsRel": 0.3698584919277328,
+        "delta1": 0.10757639726620774,
+        "depth_RMSE_over_reference_median": 0.4546147469916599,
+        "XYZ_local_over_reference_median": 0.4454309951938371,
+        "XYZ_local_p95_over_reference_median": 0.7580130904017406
+      },
+      "fixed_contexts": {
+        "by_N": {
+          "1": {
+            "AbsRel": 0.12600050599422152,
+            "delta1": 0.8305500271680479,
+            "depth_RMSE_over_reference_median": 0.15474765445661684,
+            "XYZ_local_over_reference_median": 0.1218838960800432,
+            "XYZ_local_p95_over_reference_median": 0.352660328374992
+          },
+          "4": {
+            "AbsRel": 0.1667506503407855,
+            "delta1": 0.7571177772344074,
+            "depth_RMSE_over_reference_median": 0.1990437295878824,
+            "XYZ_local_over_reference_median": 0.1608932315032131,
+            "XYZ_local_p95_over_reference_median": 0.4589124273135717
+          },
+          "8": {
+            "AbsRel": 0.1806464328359275,
+            "delta1": 0.7260089511583417,
+            "depth_RMSE_over_reference_median": 0.21614676102014552,
+            "XYZ_local_over_reference_median": 0.17433545412930615,
+            "XYZ_local_p95_over_reference_median": 0.4950715211105172
+          },
+          "16": {
+            "AbsRel": 0.17987551468884902,
+            "delta1": 0.7149978451782967,
+            "depth_RMSE_over_reference_median": 0.21591680921523407,
+            "XYZ_local_over_reference_median": 0.17661684235174482,
+            "XYZ_local_p95_over_reference_median": 0.48349773191959455
+          },
+          "50": {
+            "AbsRel": 0.18134880281093846,
+            "delta1": 0.7176804674245085,
+            "depth_RMSE_over_reference_median": 0.21558320538604855,
+            "XYZ_local_over_reference_median": 0.17803726093542913,
+            "XYZ_local_p95_over_reference_median": 0.4805558883997199
+          }
+        },
+        "macro": {
+          "AbsRel": 0.1669243813341444,
+          "delta1": 0.7492710136327204,
+          "depth_RMSE_over_reference_median": 0.2002876319331855,
+          "XYZ_local_over_reference_median": 0.16235333699994728,
+          "XYZ_local_p95_over_reference_median": 0.45413957942367905
+        },
+        "contexts": 15,
+        "aggregation": "Equal weight per N, then equal weight across three fixed anchors. Whole N50 excluded."
+      },
+      "whole_favorable_percent_vs_own_ZS": {
+        "AbsRel": 29.962904484358862,
+        "delta1": 39.07149763451311,
+        "depth_RMSE_over_reference_median": 42.37391359667803,
+        "XYZ_local_over_reference_median": 42.92152842287574,
+        "XYZ_local_p95_over_reference_median": 36.49460496290268
+      },
+      "fixed_favorable_percent_vs_own_ZS": {
+        "AbsRel": 21.807746821089687,
+        "delta1": 31.279686220872108,
+        "depth_RMSE_over_reference_median": 34.1690798139888,
+        "XYZ_local_over_reference_median": 37.77787120004263,
+        "XYZ_local_p95_over_reference_median": 26.924788100154657
+      }
+    }
+  },
+  "transfer": [
+    {
+      "model": "VGGT_ZS",
+      "case": "cecum_t2_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.1292149659874473,
+      "delta1": 0.8199232922335601
+    },
+    {
+      "model": "EN_DEPTH_BEST",
+      "case": "cecum_t2_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.17164903203840534,
+      "delta1": 0.7156985189909297
+    },
+    {
+      "model": "EN_DEPTH_FINAL",
+      "case": "cecum_t2_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.1673493495988802,
+      "delta1": 0.7293858064058957
+    },
+    {
+      "model": "VGGT_ZS",
+      "case": "trans_t1_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.28455486160815247,
+      "delta1": 0.4736493762149704
+    },
+    {
+      "model": "EN_DEPTH_BEST",
+      "case": "trans_t1_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.3642568684381428,
+      "delta1": 0.3729947053655588
+    },
+    {
+      "model": "EN_DEPTH_FINAL",
+      "case": "trans_t1_a",
+      "dataset": "C3VD",
+      "AbsRel": 0.3649247503994386,
+      "delta1": 0.372994343599002
+    },
+    {
+      "model": "VGGT_ZS",
+      "case": "d8_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.051986955039639425,
+      "delta1": 0.9997875173527495
+    },
+    {
+      "model": "EN_DEPTH_BEST",
+      "case": "d8_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.10155529002485633,
+      "delta1": 0.9324588491939825
+    },
+    {
+      "model": "EN_DEPTH_FINAL",
+      "case": "d8_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.09861736661911662,
+      "delta1": 0.9378984049635947
+    },
+    {
+      "model": "VGGT_ZS",
+      "case": "d9_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.15014112206385508,
+      "delta1": 0.7712508258092932
+    },
+    {
+      "model": "EN_DEPTH_BEST",
+      "case": "d9_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.1257513163882806,
+      "delta1": 0.8052466417088747
+    },
+    {
+      "model": "EN_DEPTH_FINAL",
+      "case": "d9_kf0",
+      "dataset": "SCARED",
+      "AbsRel": 0.12740378553915263,
+      "delta1": 0.8026728694120238
+    }
+  ],
+  "checkpoints": {
+    "VGGT_ZS": {
+      "kind": "official",
+      "SHA256": "f164acf60724910d8fe1578bb499d800850c7bb0948db7555c413f9fbe60467e",
+      "step": 0,
+      "label": "VGGT zero-shot"
+    },
+    "EN_DEPTH_BEST": {
+      "kind": "endo_depth_v2",
+      "SHA256": "8ba8c092f5ae5ae92da038aa736463a0f43249dbcc1645cfed0bf1c79e7580ca",
+      "step": 2900,
+      "validation_AbsRel": 0.016329900672038395,
+      "selected_by": "Existing VAL selection, frozen before held-out evaluation.",
+      "label": "VGGT EndoNeRF depth-v2 BEST2900"
+    },
+    "EN_DEPTH_FINAL": {
+      "kind": "endo_depth_v2",
+      "SHA256": "63c46bf80cadc86da3a0a2dc054b067e9481c713bdc0c9e71339c14f204bb07e",
+      "step": 3000,
+      "validation_AbsRel": 0.01692787992457549,
+      "selected_by": "Existing VAL selection, frozen before held-out evaluation.",
+      "label": "VGGT EndoNeRF depth-v2 FINAL3000"
+    }
+  },
+  "checks": {
+    "complete": true,
+    "plan_SHA256": "aa0874c330b26e49cdcd369691c433d092e0f975e960b515cb05c53fe11a8947",
+    "CPU_contracts": 7,
+    "inference_contexts": 23,
+    "frozen_model_readouts": 69,
+    "reused_EndoNeRF_context_rows": 80,
+    "original_validation_replays": 6,
+    "max_validation_AbsRel_replay_difference": 2.4768685505383026e-09,
+    "frozen_native_pose_max_difference": 0.0,
+    "frozen_native_K_max_difference": 0.0,
+    "legacy_official_N50_max_differences": {
+      "depth": 0.0,
+      "confidence": 0.0,
+      "poses": 0.0,
+      "predicted_intrinsics": 0.0
+    },
+    "primary_clouds": 15,
+    "points_per_cloud_by_case": {
+      "pulling_soft_tissues": 4519200,
+      "cecum_t2_a": 5644800,
+      "trans_t1_a": 5644800,
+      "d8_kf0": 4468800,
+      "d9_kf0": 4468800
+    },
+    "all_primary_packages_decoded_and_verified": true,
+    "four_view_case_comparisons": 5,
+    "comparison_cloud_records": 74,
+    "all_comparison_package_SHA256_verified": true,
+    "all_comparison_clouds_same_frames_and_full_counts": true,
+    "headless_browser_verified": true,
+    "historical_checkpoints_unchanged": true,
+    "training_launched": false,
+    "optimizer_updates": 0
+  },
+  "distribution": "metrics and documentation only; no EndoNeRF images or point clouds",
+  "source_results_SHA256": "7046f54e6f116ae77d10499f59ebd83fdb7fbd80bb430ee926bdbf9d18cbcbe4",
+  "source_verification_SHA256": "80ecee36eefed0f391559d8a9aeca56bb9711e202af7e397380686ac629e1172"
+}

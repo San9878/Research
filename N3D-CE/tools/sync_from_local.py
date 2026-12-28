@@ -72,9 +72,9 @@ def main():
     (dst/'Bitacora.qmd').write_text(q,encoding='utf8')
     for rel in ['recursos/bitacora.css','recursos/offline.scss','recursos/navegacion.html','recursos/comparadores_integracion.js','recursos/editorial.css','recursos/book-navigation.js']:
         copy(src/rel,dst/rel)
-    for name in ['marine.css','marine.js']:
+    for name in ['marine.css','marine.js','pipeline-explorer.css','pipeline-explorer.js']:
         copy(src/'recursos'/name,dst/'recursos'/name)
-    for name in ['en.js','language.js','language.css']:
+    for name in ['en.js','en.json','language.js','language.css']:
         copy(src/'recursos/i18n'/name,dst/'recursos/i18n'/name)
     for name in ['recursos/usability.css','recursos/reading-tools.js','reconstrucciones/interactivo/compare-ui.js','reconstrucciones/interactivo/trajectory-viewer.js','reconstrucciones/interactivo/trajectories.js','reconstrucciones/interactivo/trajectories.json']:
         copy(src/name,dst/name)
@@ -138,7 +138,7 @@ def main():
     with (dst/'tablas/experimentos_c3vd.csv').open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(experiments[0]));w.writeheader()
         for r in experiments:w.writerow({k:json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else v for k,v in r.items()})
-    for name in ['scared_v9_validation.csv','scared_v9_resultados.json','c3vd_scared_transfer_v1.csv','c3vd_scared_transfer_v1.json','experimentos_scared_e01_e12.json','experimentos_scared_e01_e12.csv','scared_e01_e12_datos.csv','scared_followups_b_resumen.json','scared_followups_b_tablas.csv','menu_experimentos_scared.json','menu_experimentos_unificado.json','referencias_consulta.json','protocolos_tablas.json','recetas_reproducibles.json','vggt_resultados_recuperados.json','vggt_fase1.json','vggt_fase2.json','vggt_scared_preflight.json','vggt_fase34.json','vggt_cierre_fases.json']:
+    for name in ['scared_v9_validation.csv','scared_v9_resultados.json','c3vd_scared_transfer_v1.csv','c3vd_scared_transfer_v1.json','experimentos_scared_e01_e12.json','experimentos_scared_e01_e12.csv','scared_e01_e12_datos.csv','scared_followups_b_resumen.json','scared_followups_b_tablas.csv','menu_experimentos_scared.json','menu_experimentos_unificado.json','referencias_consulta.json','protocolos_tablas.json','recetas_reproducibles.json','vggt_resultados_recuperados.json','vggt_fase1.json','vggt_fase2.json','vggt_scared_preflight.json','vggt_fase34.json','vggt_cierre_fases.json','vggt_endonerf_depth_v2.json']:
         # Granular SCARED records remain local; only the authorized summary is public.
         if name=='experimentos_scared_e01_e12.json' and (src/'tablas'/name).exists():
             if 'detailed_results' in read(src/'tablas'/name):raise RuntimeError('Granular SCARED records are not approved for public export')
@@ -201,8 +201,17 @@ def main():
         path=dst/'tablas'/name
         if not path.exists():continue
         data=read(path)
+        # Completed robustness studies remain visible; only prepared/pending records are private.
+        executed={str(r['id']).lower() for r in read(src/'tablas/menu_experimentos_unificado.json')['experiments'] if r.get('status') in {'executed','completed'}}
+        def allowed(record):
+            if not isinstance(record,dict):return True
+            if record.get('status') in {'prepared','pending'}:return False
+            related=[str(record.get(k,'')).lower().removeprefix('scared-') for k in ['id','owner_experiment','experiment']]
+            legacy={'tabla-protocolo-57':'e13','tabla-protocolo-58':'e14','tabla-protocolo-59':'e15'}
+            related=[legacy.get(x,x) for x in related]
+            return all(x in executed for x in related if x in {'e13','e14','e15'})
         def completed(value):
-            if isinstance(value,list):return [completed(x) for x in value if not (isinstance(x,dict) and (x.get('id') in {'E13','E14','E15','scared-e13','scared-e14','scared-e15','tabla-protocolo-57','tabla-protocolo-58','tabla-protocolo-59'} or x.get('id','').endswith(('scared-e13','scared-e14','scared-e15')) or x.get('status') in {'prepared','pending'} or x.get('owner_experiment') in {'scared-e13','scared-e14','scared-e15'} or x.get('experiment') in {'scared-e13','scared-e14','scared-e15'}))]
+            if isinstance(value,list):return [completed(x) for x in value if allowed(x)]
             if isinstance(value,dict):return {k:completed(v) for k,v in value.items()}
             return value
         data=completed(data)
